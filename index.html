@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmacy Platform — Pharmaceutical Microbiology (PM502)</title>
+<style>
+:root{
+  --navy:#0f172a;--navy2:#1e293b;--teal:#0f766e;--teal-l:#ccfbf1;--teal-bg:#f0fdfa;
+  --emerald:#15803d;--emerald-bg:#dcfce7;--red:#b91c1c;--red-bg:#fee2e2;
+  --amber:#b45309;--amber-bg:#fef3c7;--blue:#1d4ed8;--blue-bg:#eff6ff;
+  --slate-50:#f8fafc;--slate-100:#f1f5f9;--slate-200:#e2e8f0;--slate-300:#cbd5e1;
+  --slate-500:#64748b;--slate-700:#334155;--slate-900:#0f172a;
+  --radius:14px;--shadow:0 4px 16px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  background:var(--slate-50);color:var(--slate-900);line-height:1.6;min-height:100vh;
+}
+button,select,input,textarea{font-family:inherit}
+/* Header */
+.top-header{
+  background:linear-gradient(135deg,var(--navy) 0%,#134e4a 100%);
+  color:#fff;padding:16px 20px;box-shadow:0 4px 20px rgba(15,23,42,.18);
+  position:sticky;top:0;z-index:50;
+}
+.header-inner{
+  max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;
+  align-items:center;justify-content:space-between;gap:12px;
+}
+.brand h1{font-size:1.25rem;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.brand-badge{background:rgba(204,251,241,.18);color:#5eead4;font-size:.75rem;padding:2px 9px;border-radius:999px;font-weight:700}
+.brand p{font-size:.82rem;color:#cbd5e1;margin-top:2px;direction:ltr;text-align:right}
+.header-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{
+  border:none;border-radius:10px;padding:9px 14px;font-size:.86rem;font-weight:700;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.18s ease;
+}
+.btn:active{transform:scale(.98)}
+.btn-mode{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.btn-mode:hover{background:rgba(255,255,255,.22)}
+.btn-mode.exam-active{background:#f59e0b;color:#0f172a;border-color:#f59e0b}
+.btn-ref{background:#0d9488;color:#fff}
+.btn-ref:hover{background:#0f766e}
+.btn-pdf{background:#fff;color:var(--navy)}
+.btn-pdf:hover{background:#e2e8f0}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:#115e59}
+.btn-outline{background:#fff;color:var(--slate-700);border:1px solid var(--slate-300)}
+.btn-outline:hover{background:var(--slate-100)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-success{background:var(--emerald);color:#fff}
+
+/* 11-Lecture Switcher Bar */
+.lecture-bar-wrap{
+  background:#fff;border-bottom:1px solid var(--slate-200);
+  padding:10px 16px;position:sticky;top:74px;z-index:40;
+}
+.lecture-bar{
+  max-width:1200px;margin:0 auto;display:flex;gap:8px;
+  overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;
+}
+.lec-tab{
+  flex:0 0 auto;background:var(--slate-100);border:1.5px solid var(--slate-200);
+  border-radius:11px;padding:8px 13px;cursor:pointer;text-align:right;
+  transition:.18s;display:flex;align-items:center;gap:8px;
+}
+.lec-tab:hover{border-color:var(--teal);background:var(--teal-bg)}
+.lec-tab.active{background:var(--teal);color:#fff;border-color:var(--teal);box-shadow:0 3px 10px rgba(15,118,110,.25)}
+.lec-tab.unloaded{opacity:.72;background:#f8fafc}
+.lec-tab .lec-num{font-weight:800;font-size:.82rem}
+.lec-tab .lec-sub{font-size:.73rem;opacity:.85;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lec-badge{
+  font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:999px;
+  background:rgba(15,118,110,.12);color:var(--teal);
+}
+.lec-tab.active .lec-badge{background:rgba(255,255,255,.22);color:#fff}
+.lec-tab.unloaded .lec-badge{background:var(--slate-200);color:var(--slate-500)}
+
+/* Main Container */
+.container{max-width:1200px;margin:18px auto 48px;padding:0 16px}
+.lec-banner{
+  background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);
+  padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow);
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+}
+.lec-banner h2{font-size:1.15rem;color:var(--navy)}
+.lec-banner .en-sub{font-size:.88rem;color:var(--teal);font-weight:700;direction:ltr;text-align:right}
+.stats-pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{
+  background:var(--slate-100);color:var(--slate-700);font-size:.8rem;
+  font-weight:700;padding:5px 11px;border-radius:999px;
+}
+.pill.teal{background:var(--teal-bg);color:var(--teal);border:1px solid #99f6e4}
+
+/* Filters */
+.filters-card{
+  background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);
+  padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow);
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+}
+.filter-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filter-group label{font-size:.82rem;font-weight:700;color:var(--slate-500)}
+.filter-select{
+  padding:7px 10px;border:1px solid var(--slate-300);border-radius:9px;
+  background:#fff;color:var(--slate-900);font-size:.84rem;font-weight:600;
+}
+.sec-pills{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.sec-pill{
+  padding:6px 12px;border-radius:999px;border:1px solid var(--slate-300);
+  background:#fff;color:var(--slate-700);font-size:.8rem;font-weight:700;cursor:pointer;
+}
+.sec-pill.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* Exam Mode Navigator */
+.nav-card{
+  background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);
+  padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow);
+}
+.nav-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.nav-grid{display:flex;flex-wrap:wrap;gap:6px}
+.nav-dot{
+  width:34px;height:34px;border-radius:9px;border:1.5px solid var(--slate-300);
+  background:#fff;color:var(--slate-700);font-size:.8rem;font-weight:700;cursor:pointer;
+}
+.nav-dot.answered{background:var(--teal);color:#fff;border-color:var(--teal)}
+.nav-dot.correct{background:var(--emerald);color:#fff;border-color:var(--emerald)}
+.nav-dot.wrong{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* Question Cards */
+.section-divider{
+  background:var(--teal-bg);border-right:5px solid var(--teal);
+  color:var(--teal);padding:10px 16px;border-radius:10px;
+  font-weight:800;font-size:.98rem;margin:20px 0 12px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.q-card{
+  background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);
+  padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow);
+  direction:ltr;text-align:left;
+}
+.q-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.tag{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px}
+.tag-num{background:var(--navy);color:#fff}
+.tag-easy{background:#dcfce7;color:#166534}
+.tag-med{background:#fef3c7;color:#92400e}
+.tag-hard{background:#fee2e2;color:#991b1b}
+.tag-reason{background:#eff6ff;color:#1e40af}
+.tag-sec{background:var(--slate-100);color:var(--slate-700)}
+.q-stem{font-size:1rem;font-weight:700;color:var(--slate-900);margin-bottom:14px;line-height:1.55}
+
+/* Bubble Options (MCQ & TF) */
+.options-list{display:flex;flex-direction:column;gap:8px}
+.opt-btn{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:var(--slate-50);border:1.5px solid var(--slate-200);border-radius:11px;
+  padding:10px 14px;cursor:pointer;transition:.15s;font-size:.93rem;color:var(--slate-900);
+}
+.opt-btn:hover{border-color:var(--teal);background:var(--teal-bg)}
+.opt-bubble{
+  width:28px;height:28px;min-width:28px;border-radius:50%;
+  border:2px solid var(--slate-500);display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:.82rem;color:var(--slate-700);background:#fff;
+}
+.opt-btn.selected{border-color:var(--blue);background:var(--blue-bg)}
+.opt-btn.selected .opt-bubble{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt-btn.correct{border-color:var(--emerald);background:var(--emerald-bg);color:#14532d;font-weight:700}
+.opt-btn.correct .opt-bubble{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.opt-btn.wrong{border-color:var(--red);background:var(--red-bg);color:#7f1d1d}
+.opt-btn.wrong .opt-bubble{background:var(--red);border-color:var(--red);color:#fff}
+
+/* Matching Table */
+.match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+@media(max-width:720px){.match-wrap{grid-template-columns:1fr}}
+.match-col{background:var(--slate-50);border:1px solid var(--slate-200);border-radius:11px;padding:12px}
+.match-col h4{font-size:.84rem;color:var(--teal);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px}
+.match-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 0;border-bottom:1px dashed var(--slate-200);font-size:.88rem;
+}
+.match-row:last-child{border-bottom:none}
+.match-select{
+  padding:5px 8px;border-radius:8px;border:1.5px solid var(--slate-300);
+  font-weight:700;background:#fff;min-width:68px;
+}
+.match-select.ok{border-color:var(--emerald);background:var(--emerald-bg);color:#14532d}
+.match-select.bad{border-color:var(--red);background:var(--red-bg);color:#7f1d1d}
+.match-b-item{padding:6px 0;border-bottom:1px dashed var(--slate-200);font-size:.86rem}
+.match-b-item:last-child{border-bottom:none}
+
+/* Written Questions */
+.essay-box{
+  width:100%;min-height:86px;padding:10px 12px;border:1.5px solid var(--slate-300);
+  border-radius:10px;font-size:.9rem;resize:vertical;margin-bottom:10px;
+}
+.essay-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;direction:rtl}
+.self-eval{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;direction:rtl}
+.self-btn{
+  padding:7px 12px;border-radius:9px;border:1.5px solid var(--slate-300);
+  background:#fff;font-size:.82rem;font-weight:700;cursor:pointer;
+}
+.self-btn.picked-ok{background:var(--emerald);color:#fff;border-color:var(--emerald)}
+.self-btn.picked-bad{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* Explanation Box */
+.exp-box{
+  margin-top:12px;background:var(--blue-bg);border:1px solid #93c5fd;
+  border-left:4px solid var(--blue);border-radius:10px;padding:12px 14px;
+  font-size:.88rem;color:var(--slate-900);
+}
+.exp-box .model-ans{color:var(--emerald);font-weight:700;margin-bottom:6px}
+
+/* Analytics Dashboard */
+.analytics-card{
+  background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);
+  padding:20px;margin-bottom:18px;box-shadow:var(--shadow);
+}
+.score-hero{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+  padding-bottom:14px;border-bottom:1px solid var(--slate-200);margin-bottom:16px;
+}
+.score-big{font-size:2rem;font-weight:900;color:var(--teal)}
+.grade-badge{padding:6px 14px;border-radius:999px;font-weight:800;font-size:.9rem}
+.bars-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.bar-group h4{font-size:.9rem;color:var(--navy);margin-bottom:8px}
+.bar-row{margin-bottom:8px}
+.bar-label{display:flex;justify-content:space-between;font-size:.8rem;font-weight:700;margin-bottom:3px}
+.bar-track{height:9px;background:var(--slate-200);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:var(--teal);border-radius:999px}
+
+/* Unloaded Lecture Card */
+.unloaded-card{
+  background:#fff;border:2px dashed var(--slate-300);border-radius:var(--radius);
+  padding:36px 24px;text-align:center;max-width:660px;margin:28px auto;
+}
+.unloaded-card h3{color:var(--navy);margin-bottom:8px;font-size:1.15rem}
+.unloaded-card code{
+  background:var(--slate-100);color:var(--teal);padding:3px 9px;
+  border-radius:6px;font-weight:800;direction:ltr;display:inline-block;
+}
+
+/* Modals */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:100;
+  display:none;align-items:center;justify-content:center;padding:14px;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:#fff;border-radius:16px;width:100%;max-width:960px;
+  max-height:88vh;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 20px 50px rgba(15,23,42,.3);
+}
+.modal-head{
+  background:var(--navy);color:#fff;padding:14px 18px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.modal-close{
+  background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:8px;
+  width:32px;height:32px;font-size:1.1rem;cursor:pointer;font-weight:800;
+}
+.modal-body{padding:16px 18px;overflow-y:auto}
+.amber-warn{
+  background:var(--amber-bg);color:var(--amber);border:1px solid #fcd34d;
+  padding:9px 12px;border-radius:9px;font-size:.83rem;font-weight:700;margin-bottom:12px;
+}
+.ref-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ref-tab{
+  padding:7px 12px;border-radius:9px;border:1px solid var(--slate-300);
+  background:var(--slate-50);font-size:.82rem;font-weight:700;cursor:pointer;
+}
+.ref-tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.ref-search{
+  width:100%;padding:9px 12px;border:1.5px solid var(--slate-300);
+  border-radius:10px;margin-bottom:12px;font-size:.88rem;
+}
+.ref-table{width:100%;border-collapse:collapse;direction:ltr;text-align:left;font-size:.83rem}
+.ref-table th{background:var(--slate-100);color:var(--navy);padding:9px 10px;border:1px solid var(--slate-200)}
+.ref-table td{padding:8px 10px;border:1px solid var(--slate-200);vertical-align:top}
+.pdf-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+@media(max-width:600px){.pdf-grid{grid-template-columns:1fr}}
+.pdf-opt{
+  border:2px solid var(--slate-200);border-radius:12px;padding:16px;
+  background:var(--slate-50);cursor:pointer;text-align:right;transition:.18s;
+}
+.pdf-opt:hover{border-color:var(--teal);background:var(--teal-bg)}
+.pdf-opt h4{color:var(--navy);margin-bottom:4px}
+.pdf-opt p{font-size:.82rem;color:var(--slate-500)}
+.pdf-fallback{
+  margin-top:14px;padding:12px;background:var(--slate-100);border-radius:10px;
+  display:none;flex-wrap:wrap;gap:8px;align-items:center;
+}
+.toast{
+  position:fixed;bottom:18px;left:18px;background:var(--navy);color:#fff;
+  padding:10px 16px;border-radius:10px;font-size:.85rem;font-weight:700;
+  z-index:200;display:none;box-shadow:0 8px 24px rgba(15,23,42,.25);
+}
+@media print{
+  body>*:not(#printContainer){display:none!important}
+  #printContainer{display:block!important}
+  #printContainer img{width:100%;page-break-after:always;display:block}
+}
+#printContainer{display:none}
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Pharmacy Platform <span class="brand-badge">PM502</span></h1>
+      <p>Pharmaceutical Microbiology — Learn it, practice it, ice it</p>
+    </div>
+    <div class="header-actions">
+      <button id="modeToggleBtn" class="btn btn-mode" onclick="toggleMode()">وضع التدريب الفوري</button>
+      <button class="btn btn-ref" onclick="openRefModal()">الجدول المرجعي الشامل</button>
+      <button class="btn btn-pdf" onclick="openPdfModal()">حفظ الامتحان كـ PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="lecture-bar-wrap">
+  <div id="lectureBar" class="lecture-bar"></div>
+</div>
+
+<main class="container" id="appMain"></main>
+<div id="printContainer"></div>
+<div id="toast" class="toast"></div>
+
+<!-- Reference Table Modal -->
+<div id="refModal" class="modal-backdrop" onclick="if(event.target===this)closeRefModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>الجدول المرجعي الشامل — Pharmaceutical Microbiology (PM502)</h3>
+      <button class="modal-close" onclick="closeRefModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="refExamWarn" class="amber-warn" style="display:none">
+        تنبيه: أنت الآن في وضع الامتحان — الجدول المرجعي مفتوح للمراجعة السريعة فقط.
+      </div>
+      <div class="ref-tabs">
+        <button class="ref-tab active" onclick="switchRefTab(0,this)">Sterilization &amp; Validation</button>
+        <button class="ref-tab" onclick="switchRefTab(1,this)">Antimicrobial Agents (Antibiotics)</button>
+        <button class="ref-tab" onclick="switchRefTab(2,this)">Non-Antibiotics, Antivirals &amp; Antifungals</button>
+      </div>
+      <input id="refSearch" class="ref-search" type="text" placeholder="ابحث باسم طريقة التعقيم، المضاد الحيوي، الميكانيزم، أو الـ Indicator..." oninput="renderRefTable()">
+      <div style="overflow-x:auto">
+        <table class="ref-table" id="refTableEl"></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PDF Export Modal (ONLY 2 PDF Options, NO Word) -->
+<div id="pdfModal" class="modal-backdrop" onclick="if(event.target===this)closePdfModal()">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-head">
+      <h3>تصدير الامتحان كـ PDF (جاهز للطباعة A4)</h3>
+      <button class="modal-close" onclick="closePdfModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="pdfLecLabel" style="font-weight:700;color:var(--teal);margin-bottom:8px"></p>
+      <div class="pdf-grid">
+        <button class="pdf-opt" onclick="generateLecturePDF(false)">
+          <h4>1. نسخة الأسئلة فقط للحل</h4>
+          <p>دوائر بابل شيت فاضية للتظليل + سطور مسطّرة للأسئلة المقالية وجداول توصيل جاهزة للحل.</p>
+        </button>
+        <button class="pdf-opt" onclick="generateLecturePDF(true)">
+          <h4>2. نسخة الإجابات والشرح</h4>
+          <p>دوائر بابل شيت مظللة بالأخضر + الإجابات النموذجية + صندوق شرح أزرق لكل سؤال.</p>
+        </button>
+      </div>
+      <div id="pdfStatus" style="font-size:.86rem;font-weight:700;color:var(--navy);min-height:22px"></div>
+      <div id="pdfFallback" class="pdf-fallback">
+        <a id="pdfDirectLink" class="btn btn-primary" download>إعادة تحميل الـ PDF</a>
+        <button class="btn btn-outline" onclick="printLastRendered()">معاينة وطباعة A4</button>
+        <button class="btn btn-outline" onclick="copyLecturePlainText()">نسخ الأسئلة كنص</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. LECTURE METADATA & MULTI-BATCH REGISTRY
+   ========================================================= */
+const LECTURE_META = [
+  {id:1, title:"المحاضرة 1", sub:"Sterilization & Dry Heat", file:"index.html"},
+  {id:2, title:"المحاضرة 2", sub:"Moist Heat Sterilization", file:"index.html"},
+  {id:3, title:"المحاضرة 3", sub:"Radiation, Filtration & Chemical", file:"index.html"},
+  {id:4, title:"المحاضرة 4", sub:"Validation & Sterility Testing", file:"part2.js"},
+  {id:5, title:"المحاضرة 5", sub:"Aseptic Area", file:"part2.js"},
+  {id:6, title:"المحاضرة 6", sub:"Pyrogens & Endotoxins", file:"part2.js"},
+  {id:7, title:"المحاضرة 7", sub:"Antimicrobial Agents Intro", file:"part3.js"},
+  {id:8, title:"المحاضرة 8", sub:"Cell Wall Synthesis Inhibitors", file:"part3.js"},
+  {id:9, title:"المحاضرة 9", sub:"Membrane, Protein & DNA Inhibitors", file:"part3.js"},
+  {id:10, title:"المحاضرة 10", sub:"Non-Antibiotics, Antivirals & Combinations", file:"part4.js"},
+  {id:11, title:"المحاضرة 11", sub:"Bacterial Resistance & Gene Transfer", file:"part4.js"}
+];
+
+const SECTION_LABELS = {
+  mcq: "Multiple Choice Questions (MCQ)",
+  tf: "True / False",
+  definition: "Definitions",
+  short_note: "Short Notes & Give Reason",
+  matching: "Table / Matching",
+  enumerate: "Enumerate"
+};
+
+window.MICRO_LECTURES = {};
+window.registerMicroLectures = function(batchObj) {
+  Object.assign(window.MICRO_LECTURES, batchObj);
+  if (typeof window.refreshLectureTabs === "function") window.refreshLectureTabs();
+};
+
+/* =========================================================
+   2. BATCH 1 QUESTION BANK (LECTURES 1, 2, AND 3)
+   ========================================================= */
+window.MICRO_LECTURES[1] = {
+  id: 1,
+  title: "Lecture 1: Sterilization & Dry Heat Sterilization",
+  arTitle: "المحاضرة 1: مقدمة التعقيم والتعقيم بالحرارة الجافة",
+  questions: [
+    // MCQ (15)
+    {id:"L1-Q1",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"What is the primary mechanism by which dry heat kills microorganisms?",
+     options:["Coagulation of microbial enzymes via free -SH groups","Oxidation of microbial proteins","Formation of thymine dimers in microbial DNA","Alkylation of nucleic acid imino groups"],
+     answer:1,explanation:"Dry heat kills microorganisms specifically through the oxidation of microbial proteins, unlike moist heat which acts by coagulation and denaturation."},
+    {id:"L1-Q2",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Deduction & Inference",
+     stem:"Because sterilization is an 'all or none' process, what does the term 'sterile' signify scientifically?",
+     options:["Reduction of microbial count by 90%","Elimination of vegetative cells only while sparing spores","An absolute state in which a system is either completely sterile or non-sterile","Temporary inhibition of bacterial reproduction"],
+     answer:2,explanation:"Sterilization is all or none; there is no partial sterility—a system is strictly either sterile or non-sterile."},
+    {id:"L1-Q3",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"In the classification of sterilization methods, filtration of air and liquids for thermolabile materials belongs to which major category?",
+     options:["Physical thermal methods","Mechanical removal methods","Gaseous chemical methods","Non-ionizing radiation methods"],
+     answer:1,explanation:"Filtration (for air and liquids) is classified under mechanical removal methods for thermolabile materials."},
+    {id:"L1-Q4",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"How are Gamma rays and Ultraviolet (UV) light classified among physical sterilization methods for thermolabile materials?",
+     options:["Both are ionizing radiations","Both are non-ionizing radiations","Gamma rays are ionizing radiation, whereas UV light is non-ionizing radiation","Gamma rays are non-ionizing radiation, whereas UV light is ionizing radiation"],
+     answer:2,explanation:"Radiation sterilization is divided into ionizing radiation (e.g., Gamma rays) and non-ionizing radiation (e.g., UV light)."},
+    {id:"L1-Q5",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Which statement best describes heat sterilization compared to other sterilization methods?",
+     options:["It is the most expensive but only effective method","It is the simplest, most effective, and inexpensive method","It is exclusively reserved for thermolabile antibiotics","It always requires toxic chemical additives"],
+     answer:1,explanation:"Heat sterilization is the simplest, most effective, and inexpensive method, applied via dry or moist heat depending on material tolerance."},
+    {id:"L1-Q6",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"What material separates the inner aluminum or stainless steel chamber of a hot air oven from its outer case to minimize heat loss?",
+     options:["Compressed asbestos blended with cellulose","A thick layer of glass fiber insulation","A pressurized steam jacket","Borosilicate glass plates"],
+     answer:1,explanation:"A hot air oven has a double-walled aluminum or stainless steel chamber separated from the outer case by a thick layer of glass fiber insulation, with a hollow insulated door."},
+    {id:"L1-Q7",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"What is the standard sterilization cycle in a hot air oven when operated at 160°C?",
+     options:["30 minutes","60 minutes","120 minutes (2 hours)","17 minutes"],
+     answer:2,explanation:"Standard hot air oven cycles are 160°C for 2 hours (120 min), 170°C for 1 hour (60 min), and 180°C for 30 minutes."},
+    {id:"L1-Q8",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"Before sterilizing laboratory glassware (such as flasks, pipettes, and Petri dishes) in a hot air oven, what pre-sterilization treatment is required?",
+     options:["Soaking in 2% glutaraldehyde and air drying","Washing in hot water and detergent, rinsing well, and drying at 65°C","Passing the glassware through a Bunsen flame until red hot","Coating the interior surface with glycerol"],
+     answer:1,explanation:"Glassware must be washed in hot water and detergent, well rinsed, and dried at 65°C prior to dry heat sterilization."},
+    {id:"L1-Q9",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"Which group of pharmaceutical materials is specifically suited for dry heat sterilization because they are anhydrous?",
+     options:["Aqueous nutrient broths and growth media","Fixed oils, soft/hard paraffin, wool fat, beeswax, and glycerol","Heat-sensitive vaccines and protein hormones","Non-silicone rubber stoppers and plastic tubing"],
+     answer:1,explanation:"Oils and anhydrous materials (ointment bases like paraffins, wool fat, wool alcohol, beeswax; glycerol; fixed oil injection vehicles) require dry heat since steam cannot penetrate them."},
+    {id:"L1-Q10",type:"mcq",section:"mcq",difficulty:"Hard",reasoning:"Deduction & Inference",
+     stem:"Which unique capability makes high-temperature dry heat sterilization superior to standard moist-heat cycles for preparing glass ampoules and vials?",
+     options:["Lower operating temperature","Depyrogenation capability (destruction of bacterial endotoxins/pyrogens)","Shorter total heat-up and cool-down cycle time","Compatibility with thermolabile plastic vials"],
+     answer:1,explanation:"High dry-heat temperatures effectively destroy bacterial endotoxins (pyrogens), a depyrogenation task that standard moist-heat cycles cannot perform as well."},
+    {id:"L1-Q11",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"Why is dry heat sterilization particularly suitable for assembled all-glass syringes?",
+     options:["Dry heat causes rapid steam condensation inside the barrel","It sterilizes assembled glass equipment without moisture damage or corrosion","Glass syringes melt in hot air ovens only above 121°C","All-glass syringes contain anhydrous paraffin coatings"],
+     answer:1,explanation:"Dry heat is suitable for assembled equipment like all-glass syringes and is less damaging to glass and metal equipment with no risk of moisture-induced corrosion."},
+    {id:"L1-Q12",type:"mcq",section:"mcq",difficulty:"Hard",reasoning:"Deduction & Inference",
+     stem:"Which polymeric material can tolerate dry heat sterilization, unlike non-silicone rubber and standard plastics?",
+     options:["Heavy silicone goods","Natural non-silicone rubber gloves","Low-melting-point polyethylene syringes","Cotton surgical fabrics"],
+     answer:0,explanation:"Dry heat can penetrate heavy silicone goods, whereas non-silicone rubber, most plastics, and fabrics melt or degrade under extreme dry heat."},
+    {id:"L1-Q13",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Which metal and porcelain items are routinely sterilized using dry heat?",
+     options:["Plastic catheters and surgical gloves","Stainless steel dishes, scissors, mortars, and ointment tubes","Agar culture plates and aqueous buffers","Disposable pathological dressings"],
+     answer:1,explanation:"Stainless steel metal articles and porcelain—such as stainless steel dishes, scissors, mortars, and ointment tubes—are standard applications of dry heat."},
+    {id:"L1-Q14",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Under chemical sterilization methods, antisepsis and disinfection belong to which subcategory?",
+     options:["Gaseous chemical methods","Liquid chemical methods","Ionizing physical methods","Mechanical removal methods"],
+     answer:1,explanation:"Chemical methods are divided into gaseous methods and liquid methods (which include antisepsis and disinfection)."},
+    {id:"L1-Q15",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"In pharmaceutical manufacturing, dry heat sterilization is primarily applied to which of the following?",
+     options:["Glass vials, ampoules, production equipment, and thermostable raw materials","Final prepacked plastic transfusion sets","Aqueous ophthalmic eye drops in plastic bottles","Liquid vitamin injections and biological sera"],
+     answer:0,explanation:"In pharmaceutical manufacturing, dry heat is used for glass vials, ampoules, production equipment, and heat-stable raw materials."},
+
+    // True / False (10)
+    {id:"L1-Q16",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Both dry heat and moist heat are physical sterilization methods intended for thermostable materials.",
+     answer:true,explanation:"Physical heat methods apply to thermostable items, whereas radiation and filtration target thermolabile items."},
+    {id:"L1-Q17",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Bacteriological loops, straight wires, and tips of forceps are sterilized by flaming without heating them to redness.",
+     answer:false,explanation:"They are sterilized by Red Heat—held in a Bunsen flame until they become red hot."},
+    {id:"L1-Q18",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Application & Analysis",
+     stem:"Incineration is recommended for sterilizing reusable stainless steel surgical tools.",
+     answer:false,explanation:"Incineration burns and destroys the article, so it is suitable only for disposable contaminated or pathological waste."},
+    {id:"L1-Q19",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"A hot air oven is equipped with perforated shelves inside its double-walled chamber.",
+     answer:true,explanation:"Perforated shelves allow hot air circulation throughout the stainless steel/aluminum chamber."},
+    {id:"L1-Q20",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Deduction & Inference",
+     stem:"Infrared (IR) radiation oven sterilization is a non-thermal method that does not generate heat.",
+     answer:false,explanation:"IR radiation is a thermal dry-heat sterilization method in which radiation is absorbed and converted into heat energy."},
+    {id:"L1-Q21",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Glycerol, used as a medical lubricant, can be sterilized effectively by dry heat.",
+     answer:true,explanation:"Glycerol is an anhydrous lubricant listed among oils and anhydrous materials sterilized by dry heat."},
+    {id:"L1-Q22",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Dry heat sterilization leaves no toxic chemical residues and requires no special waste disposal.",
+     answer:true,explanation:"It is nontoxic, safe, leaves no residue, and produces no special waste."},
+    {id:"L1-Q23",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Deduction & Inference",
+     stem:"Pressurized steam penetrates petroleum jelly, waxes, and oils more effectively than dry heat.",
+     answer:false,explanation:"Steam cannot penetrate anhydrous materials like petroleum jelly, oils, and waxes; dry heat penetrates them effectively."},
+    {id:"L1-Q24",type:"tf",section:"tf",difficulty:"Hard",reasoning:"Deduction & Inference",
+     stem:"A pharmaceutical product in which 99.9% of vegetative bacteria have been destroyed while spores remain is considered 'partially sterile.'",
+     answer:false,explanation:"Sterilization is all-or-none and requires complete elimination of all living microorganisms including spores."},
+    {id:"L1-Q25",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"Passing glassware through a Bunsen flame during flaming carries a risk of cracking the glassware.",
+     answer:true,explanation:"Flaming glassware briefly over a flame may cause cracking of the glassware."},
+
+    // Definition (2)
+    {id:"L1-Q26",type:"definition",section:"definition",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Define: Sterilization.",
+     modelAnswer:"Sterilization is a process of complete destruction or removal of all living microorganisms within a system, including spores.",
+     explanation:"Because sterilization is an all-or-none process, surviving spores mean the system is non-sterile."},
+    {id:"L1-Q27",type:"definition",section:"definition",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Define: Paraffin dressing.",
+     modelAnswer:"A sterile, non-adherent cotton mesh coated with soft paraffin or petroleum jelly that protects wounds while keeping them moist.",
+     explanation:"Paraffin dressings are sterilized by dry heat because soft paraffin/petroleum jelly is anhydrous."},
+
+    // Short Notes (2)
+    {id:"L1-Q28",type:"short_note",section:"short_note",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"Write short notes on Infrared (IR) radiation oven sterilization (principle, apparatus setup, and operating temperature/time).",
+     modelAnswer:"IR radiation is a dry-heat thermal sterilization method in which infrared radiation is absorbed and converted into heat energy. Instruments and glassware are placed in a tray and passed through a tunnel containing an IR source on a conveyor belt moving at a controlled speed, exposing them to ~180°C for about 17 minutes.",
+     explanation:"IR conveyor ovens achieve rapid high-temperature dry heat (~180°C for 17 min) compared to conventional hot air ovens."},
+    {id:"L1-Q29",type:"short_note",section:"short_note",difficulty:"Hard",reasoning:"Deduction & Inference",
+     stem:"Give Reason: Why is the rate of heat transfer through dusting powders (such as talc and kaolin) very slow during dry heat sterilization?",
+     modelAnswer:"Because dusting powders have very low thermal conductivity, and the air trapped between powder particles acts as a thermal insulator, slowing heat transfer through the mass.",
+     explanation:"Despite slow transfer, dry heat is still required for powders because moist heat would clump or damage them."},
+
+    // Matching (1)
+    {id:"L1-Q30",type:"matching",section:"matching",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Match each dry heat sterilization method or hot air oven cycle (Column A) with its accurate description (Column B):",
+     pairs:[
+       {left:"Red heat",right:"Holding loops, wires, or forceps tips in a Bunsen flame until red hot"},
+       {left:"Flaming",right:"Passing scalpels, test-tube mouths, or slides briefly over a flame without redness"},
+       {left:"Incineration",right:"Burning contaminated pathological materials in an incinerator, losing the article"},
+       {left:"Hot air oven (170°C)",right:"Standard dry-heat sterilization cycle requiring 1 hour (60 minutes)"},
+       {left:"Hot air oven (180°C)",right:"Standard dry-heat sterilization cycle requiring 30 minutes"}
+     ],
+     explanation:"Red heat heats to redness; flaming passes briefly over flame; incineration destroys disposables; higher hot air oven temperatures require shorter exposure times (160°C/2h, 170°C/1h, 180°C/30min)."},
+
+    // Enumerate (3)
+    {id:"L1-Q31",type:"enumerate",section:"enumerate",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Enumerate the 4 major fields requiring sterilization and give one example for each.",
+     modelAnswer:"1) Pharmacy (ampoules, antibiotics, ophthalmic preparations). 2) Medical devices (syringes, gloves). 3) Surgery (dressings, surgical tools, equipment). 4) Microbiology (culture media, solutions, glass plates, flasks).",
+     explanation:"Sterilization ensures safety and absence of contamination across pharmaceutical, clinical, surgical, and microbiological practice."},
+    {id:"L1-Q32",type:"enumerate",section:"enumerate",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Enumerate 5 key advantages of dry heat sterilization (excluding depyrogenation).",
+     modelAnswer:"1) Can sterilize moisture-sensitive anhydrous substances (oils, powders, waxes). 2) Suitable for assembled equipment (e.g., all-glass syringes). 3) Less damaging to glass and metal equipment with no corrosion. 4) Nontoxic and leaves no chemical residue or special waste. 5) Low operational costs (standard hot air ovens are simple and inexpensive).",
+     explanation:"Dry heat is uniquely suited for anhydrous items and metal/glass instruments that corrode in moisture."},
+    {id:"L1-Q33",type:"enumerate",section:"enumerate",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Enumerate 4 major disadvantages of dry heat sterilization.",
+     modelAnswer:"1) High sterilization temperatures and long exposure times. 2) Slow heat penetration due to low thermal conductivity of hot air (layer-by-layer transfer). 3) Long total cycle times (1.5–3 hours plus heat-up and cool-down at 160–170°C). 4) Unsuitable for thermolabile medicaments, plastics, non-silicone rubber, and fabrics (which melt or degrade).",
+     explanation:"Poor thermal conductivity of dry air forces much higher temperatures and longer cycles than pressurized steam."}
+  ]
+};
+
+window.MICRO_LECTURES[2] = {
+  id: 2,
+  title: "Lecture 2: Moist Heat Sterilization",
+  arTitle: "المحاضرة 2: التعقيم بالحرارة الرطبة والأوتوكلاف",
+  questions: [
+    // MCQ (20)
+    {id:"L2-Q1",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Deduction & Inference",
+     stem:"Why does moist heat kill microorganisms faster and at lower temperatures than dry heat?",
+     options:["Water molecules oxidize microbial DNA directly","Water molecules possess greater penetration capacity and facilitate protein coagulation","Moist heat operates only above 180°C","Steam contains chemical alkylating agents"],
+     answer:1,explanation:"Moist heat kills bacteria, viruses, fungi, and spores more effectively than dry heat because water molecules have greater penetration capacity and denature wet proteins faster at lower temperatures."},
+    {id:"L2-Q2",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"What are the temperature and time conditions for the Holding method of milk pasteurization?",
+     options:["72°C for 15 seconds, then rapid cooling to 4°C","62°C for 30 minutes, then cooling to 7°C","56°C for 1 hour, then cooling to 25°C","100°C for 30 minutes, then cooling to 4°C"],
+     answer:1,explanation:"In the holding process, milk is heated at 62°C for 30 minutes and then cooled to 7°C."},
+    {id:"L2-Q3",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"What are the conditions for the Flash method of pasteurization?",
+     options:["62°C for 30 minutes, then cooling to 7°C","72°C for 15 seconds, then rapid cooling to 4°C","100°C for 5 minutes, then cooling to 7°C","55°C for 15 minutes, then rapid cooling to 4°C"],
+     answer:1,explanation:"Flash pasteurization heats milk at 72°C for 15 seconds followed by rapid cooling to 4°C to kill bacteria and extend usable life."},
+    {id:"L2-Q4",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Deduction & Inference",
+     stem:"When sterilizing vaccines using moist heat below 100°C, what is the critical requirement for selecting the temperature?",
+     options:["It must boil the vaccine vigorously to destroy spores","It must just kill the microorganism without affecting its antigenicity","It must coagulate all viral and bacterial proteins completely","It must exceed 115°C under pressure"],
+     answer:1,explanation:"Vaccine sterilization uses gentle moist heat below 100°C sufficient to kill the pathogen while preserving its antigenicity."},
+    {id:"L2-Q5",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Which moist heat condition is used to sterilize Cholera vaccine?",
+     options:["55°C for 15 minutes","56°C for 1 hour","62°C for 30 minutes","72°C for 15 seconds"],
+     answer:1,explanation:"Cholera vaccine is sterilized by heating at 56°C for one hour."},
+    {id:"L2-Q6",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Which moist heat condition is used to sterilize Plague vaccine?",
+     options:["56°C for 1 hour","55°C for 15 minutes","62°C for 30 minutes","100°C for 5 minutes"],
+     answer:1,explanation:"Plague vaccine is sterilized by heating at 55°C for 15 minutes."},
+    {id:"L2-Q7",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Boiling articles in water at 100°C for 30 minutes kills nearly all microorganisms EXCEPT:",
+     options:["Vegetative Gram-negative bacteria","Most viruses","Some bacterial endospores","Vegetative fungi"],
+     answer:2,explanation:"Boiling at 100°C for 30 minutes inactivates viruses and kills vegetative cells, but some resistant bacterial endospores survive."},
+    {id:"L2-Q8",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"What is the standard boiling condition at 100°C for purifying drinking water?",
+     options:["15 seconds","5 minutes","30 minutes","90 minutes"],
+     answer:1,explanation:"For purifying drinking water, boiling at 100°C for 5 minutes is the standard."},
+    {id:"L2-Q9",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Sterilization by single-exposure steaming at 100°C requires an exposure time of:",
+     options:["15 minutes","30 minutes","60 minutes","90 minutes"],
+     answer:3,explanation:"Steaming in a double-walled perforated box may be performed by a single exposure at 100°C for 90 minutes."},
+    {id:"L2-Q10",type:"mcq",section:"mcq",difficulty:"Hard",reasoning:"Deduction & Inference",
+     stem:"In an autoclave diagram, how does the automatic ejector valve operate?",
+     options:["It opens manually when pressure exceeds safety limits","It is thermostatically controlled and closes on contact with pure steam once air is exhausted","It injects cold water into the steam jacket during sterilization","It pumps air into the chamber to cool bottled liquids"],
+     answer:1,explanation:"The automatic ejector valve is thermostatically controlled; it allows air to escape and closes automatically when contacted by pure steam."},
+    {id:"L2-Q11",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"Which group of items is NOT suitable for sterilization by autoclaving?",
+     options:["Surgical dressings and nutrient broths","Biohazardous waste and agar plates","Oils, powders, heat-sensitive plastics, and delicate electronics","Stainless steel scalpels and forceps"],
+     answer:2,explanation:"Autoclaving cannot penetrate oils/powders and melts or warps heat/moisture-sensitive plastics and delicate electronics."},
+    {id:"L2-Q12",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Which component located at the bottom drain of the autoclave chamber traps solid particles to prevent clogging?",
+     options:["Pressure gauge","Sediment screen","Steam jacket","Control panel"],
+     answer:1,explanation:"The sediment screen filters debris at the air/condensate outlet at the bottom of the autoclave chamber."},
+    {id:"L2-Q13",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Which autoclave valve is specifically responsible for removing steam from the chamber after sterilization is complete?",
+     options:["Operating valve","Exhaust (steam release) valve","Pressure regulator valve","Automatic ejector valve"],
+     answer:1,explanation:"The exhaust (steam release) valve vents steam out of the chamber after completion of the sterilization cycle."},
+    {id:"L2-Q14",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Application & Analysis",
+     stem:"Which sterilization method is described as the gold-standard for rendering infectious biohazardous waste inert and safe for final disposal?",
+     options:["Boiling at 100°C","Autoclaving","Pasteurization","Flaming"],
+     answer:1,explanation:"Autoclaving is the gold-standard method for decontaminating biohazardous waste, culture plates, and sharps containers prior to safe disposal."},
+    {id:"L2-Q15",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"A bacterial species has a TDT of 10 minutes at 80°C. What does this mean?",
+     options:["All bacteria in that liquid culture are killed if exposed to 80°C for 10 minutes","80°C is the lowest possible temperature that kills bacteria in 1 minute","Half of the spores germinate after 10 minutes at 80°C","The culture must be heated at 80°C on 3 consecutive days"],
+     answer:0,explanation:"TDT is the minimum time needed to kill all bacteria in a liquid culture at a specified temperature (here 10 min at 80°C)."},
+    {id:"L2-Q16",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Deduction & Inference",
+     stem:"If a bacterial suspension has a TDP of 75°C, what fixed exposure duration is implied by this definition?",
+     options:["5 minutes","10 minutes","15 minutes","30 minutes"],
+     answer:1,explanation:"By definition, Thermal Death Point (TDP) is the lowest temperature at which all bacteria in a liquid suspension are killed in exactly 10 minutes."},
+    {id:"L2-Q17",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Besides heat and moisture sensitivity of certain materials, what is the other major disadvantage of autoclaves?",
+     options:["Toxic chemical residue formation","High daily operational cost of chemical reagents","Safety risks of severe burns or accidents due to high pressure and extreme steam temperatures","Inability to penetrate cloth packs"],
+     answer:2,explanation:"High operating pressures and extreme steam temperatures create serious burn and operational accident risks if mishandled."},
+    {id:"L2-Q18",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Which set of dental instruments is routinely sterilized by autoclaving?",
+     options:["Dental handpieces, probes, and mirrors","Anhydrous oil-based dental waxes","Non-autoclavable delicate electronic scanners","Dusting powders and paraffin dressings"],
+     answer:0,explanation:"Autoclaves are used in dentistry to sterilize dental handpieces, probes, and mirrors."},
+    {id:"L2-Q19",type:"mcq",section:"mcq",difficulty:"Hard",reasoning:"Deduction & Inference",
+     stem:"Why is complete air removal from the autoclave chamber essential before timing the sterilization cycle?",
+     options:["Air prevents the pressure gauge from moving","Trapped air prevents formation of pure saturated steam and reduces heat transfer/penetration","Air causes chemical oxidation of steel chambers","Air raises the temperature above 180°C"],
+     answer:1,explanation:"Pure saturated steam is required for effective latent heat transfer and penetration; vacuum systems and ejector valves evacuate air first."},
+    {id:"L2-Q20",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"In a stationary (large) autoclave, what type of steam is supplied from a distant boiler?",
+     options:["Superheated dry air","Dry saturated steam","Cold pressurized vapor","Unpressurized boiling mist"],
+     answer:1,explanation:"In stationary large sterilizers, steam is generated from a distant boiler as dry saturated steam for routine hospital/industrial sterilization."},
+
+    // True / False (10)
+    {id:"L2-Q21",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Pasteurization is a true sterilization method that eliminates all bacterial endospores from milk.",
+     answer:false,explanation:"Pasteurization reduces microbial load to prevent spoilage; it is NOT a method of sterilization."},
+    {id:"L2-Q22",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Boiling in water at 100°C for 30 minutes inactivates viruses.",
+     answer:true,explanation:"Boiling kills vegetative cells and inactivates viruses, though some endospores survive."},
+    {id:"L2-Q23",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Tyndallization can be performed using either dry hot air or live steam.",
+     answer:false,explanation:"Tyndallization is a fractional sterilization done with steam heating only."},
+    {id:"L2-Q24",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"In steaming apparatus, the inner wall of the double-walled box is perforated to allow the flow of steam.",
+     answer:true,explanation:"A double-walled box with a perforated inner wall allows steam circulation."},
+    {id:"L2-Q25",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Deduction & Inference",
+     stem:"Repeated autoclaving is ideal for laboratory glassware because it causes zero glass degradation.",
+     answer:false,explanation:"Autoclaving is not suitable for repeated sterilization of glass."},
+    {id:"L2-Q26",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Autoclaving uses only heat and steam and leaves no toxic chemical residues behind.",
+     answer:true,explanation:"Autoclaving is chemical-free and leaves no toxic residuals."},
+    {id:"L2-Q27",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"High-pressure steam easily penetrates cloth packs, hollow instrument lumens, and complex medical wrapping.",
+     answer:true,explanation:"Deep penetration is a key advantage of autoclaves."},
+    {id:"L2-Q28",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"Many autoclavable plastic laboratory items, such as sample containers, plastic tubes, and culture dishes, can be safely decontaminated in autoclaves.",
+     answer:true,explanation:"Heat-resistant/autoclavable plastic labware is routinely sterilized/decontaminated in autoclaves."},
+    {id:"L2-Q29",type:"tf",section:"tf",difficulty:"Hard",reasoning:"Deduction & Inference",
+     stem:"Thermal Death Time (TDT) measures the lowest temperature required to kill bacteria in 10 minutes, whereas TDP measures the minimum time at a given temperature.",
+     answer:false,explanation:"Reversed: TDT is minimum time at a certain temperature; TDP is lowest temperature in 10 minutes."},
+    {id:"L2-Q30",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Heating water in a closed vessel increases internal pressure and raises its boiling temperature above 100°C.",
+     answer:true,explanation:"This is the physical principle enabling saturated steam above 100°C in autoclaves."},
+
+    // Definition (3)
+    {id:"L2-Q31",type:"definition",section:"definition",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Define: Pasteurization.",
+     modelAnswer:"The use of mild heat (below 100°C) to reduce the number of microorganisms in food or milk to prevent spoilage and extend usable life; it is not a sterilization method.",
+     explanation:"Applied via the Holding method (62°C/30 min) or Flash method (72°C/15 sec)."},
+    {id:"L2-Q32",type:"definition",section:"definition",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Define: Thermal Death Time (TDT).",
+     modelAnswer:"The minimum time required to kill all bacteria in a particular liquid culture at a certain specified temperature.",
+     explanation:"TDT measures duration needed at a fixed temperature (e.g., 10 min at 80°C)."},
+    {id:"L2-Q33",type:"definition",section:"definition",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Define: Thermal Death Point (TDP).",
+     modelAnswer:"The lowest temperature at which all bacteria in a liquid suspension will be killed in 10 minutes.",
+     explanation:"TDP measures minimum temperature needed within a fixed 10-minute window (e.g., 75°C for 10 min)."},
+
+    // Short Notes (3)
+    {id:"L2-Q34",type:"short_note",section:"short_note",difficulty:"Hard",reasoning:"Direct Recall",
+     stem:"Explain the molecular mechanism of microbial killing by moist heat.",
+     modelAnswer:"Moist heat kills microorganisms by coagulating and denaturing their enzymes and structural proteins. Upon heating, wet proteins release free sulfhydryl (-SH) groups and break into smaller peptide chains, which then recombine to form new protein complexes different from the original functional protein molecules.",
+     explanation:"The presence of water lowers the activation energy for protein denaturation compared to dry oxidation."},
+    {id:"L2-Q35",type:"short_note",section:"short_note",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"Explain the procedure and principle of Tyndallization (fractional sterilization).",
+     modelAnswer:"The material is exposed to live steam at 100°C for 30 minutes on 3 successive days with incubation at 37°C between exposures. Day 1 steam kills vegetative cells; during 37°C incubation, surviving spores germinate into vegetative cells; Day 2 steam kills these newly germinated cells; Day 3 steam destroys any remaining germinated cells.",
+     explanation:"Used for heat-sensitive media that cannot withstand autoclave temperatures above 100°C."},
+    {id:"L2-Q36",type:"short_note",section:"short_note",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Explain the principle of Autoclaving and state the official pharmacopeial conditions according to B.P. and U.S.P.",
+     modelAnswer:"Water boils at 100°C at normal atmospheric pressure; heating water inside a closed autoclave increases internal pressure from generated steam, raising the boiling point above 100°C and producing saturated steam. Official conditions: B.P. = 115–116°C for 30 minutes; U.S.P. = 121°C for 15 minutes.",
+     explanation:"Saturated steam under pressure destroys vegetative organisms, viruses, fungi, and resistant spores rapidly."},
+
+    // Matching (2)
+    {id:"L2-Q37",type:"matching",section:"matching",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Match each Autoclave Part (Column A) with its specific function (Column B):",
+     pairs:[
+       {left:"Safety valve",right:"Prevents excess pressure build-up inside the autoclave"},
+       {left:"Vacuum system",right:"Removes air from the chamber before steam is injected"},
+       {left:"Trap",right:"Removes air, steam, and condensation once cooling begins"},
+       {left:"Cooling system",right:"Cools wastewater before discharge to prevent sewer damage"},
+       {left:"Operating valve",right:"Controls flow of steam from the jacket into the chamber"}
+     ],
+     explanation:"Each component ensures safe pressure regulation, complete air removal, and safe drainage."},
+    {id:"L2-Q38",type:"matching",section:"matching",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Match each Type of Autoclave (Column A) with its capacity and primary setting (Column B):",
+     pairs:[
+       {left:"Benchtop (tabletop) autoclave",right:"Compact 16–40 L chamber; most common in clinical and research labs"},
+       {left:"Small-scale autoclave",right:"20–300 L chamber; suitable for university and college laboratories"},
+       {left:"Large-scale autoclave",right:"500 to >1500 L chamber (sometimes double-chamber); hospitals & large labs"},
+       {left:"Stationary autoclave",right:"Uses distant boiler for dry saturated steam; hospital/industrial dressings & bottled fluids"},
+       {left:"Double-door (pass-through) autoclave",right:"Entry door on one side and exit on opposite side to separate clean & unclean pharma areas"}
+     ],
+     explanation:"Autoclaves are selected by chamber capacity, steam supply, and GMP clean/unclean zone separation needs."},
+
+    // Enumerate (3)
+    {id:"L2-Q39",type:"enumerate",section:"enumerate",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Enumerate the 3 temperature categories of moist heat sterilization with examples for each.",
+     modelAnswer:"1) Below 100°C: Pasteurization, sterilization of vaccines. 2) At 100°C: Boiling in water, steaming, Tyndallization. 3) Above 100°C: Autoclaving (steam under pressure).",
+     explanation:"Only pressurized steam above 100°C (or fractional Tyndallization) reliably eliminates bacterial endospores."},
+    {id:"L2-Q40",type:"enumerate",section:"enumerate",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Enumerate 5 key advantages of Autoclaves.",
+     modelAnswer:"1) High efficacy (rapidly destroys bacteria, viruses, fungi, and spores). 2) Chemical-free (no toxic residuals). 3) Fast cycles (quicker than dry heat). 4) Deep penetration (cloth packs, hollow instrument lumens, complex wrapping). 5) Cost-effective (mainly requires water and electricity).",
+     explanation:"These advantages make autoclaving the most widely used sterilization method in healthcare and microbiology."},
+    {id:"L2-Q41",type:"enumerate",section:"enumerate",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Enumerate 4 major medical or laboratory uses of Autoclaves.",
+     modelAnswer:"1) Sterilizing surgical tools (scalpels, forceps, clamps, needles) and dental equipment. 2) Sterilizing surgical supplies (gowns, masks, gloves, dressings, catheters). 3) Preparing sterile liquid and solid culture media (broths, agar plates, buffers). 4) Decontaminating biohazardous infectious waste and autoclavable labware before disposal.",
+     explanation:"Autoclaves serve both clinical/surgical sterilization and microbiological lab preparation/decontamination."}
+  ]
+};
+
+window.MICRO_LECTURES[3] = {
+  id: 3,
+  title: "Lecture 3: Radiation, Filtration & Chemical Sterilization",
+  arTitle: "المحاضرة 3: التعقيم بالإشعاع والفلترة والطرق الكيميائية",
+  questions: [
+    // MCQ (20)
+    {id:"L3-Q1",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"What is the correct order of microbial sensitivity to radiation sterilization from MOST sensitive to MOST resistant?",
+     options:["Bacterial spores > viruses > vegetative bacteria > yeasts","Vegetative bacteria > moulds & yeasts > bacterial spores & viruses","Viruses > vegetative bacteria > moulds > bacterial spores","Moulds & yeasts > bacterial spores > vegetative bacteria > viruses"],
+     answer:1,explanation:"Vegetative bacteria are the most sensitive to irradiation, followed by moulds and yeasts, with bacterial spores and viruses being the most resistant."},
+    {id:"L3-Q2",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"What is the major cellular target of both ionizing (gamma) and non-ionizing (UV) radiations?",
+     options:["Peptidoglycan cross-links","Cytoplasmic phospholipids","Microbial DNA","30S ribosomal subunits"],
+     answer:2,explanation:"Microbial DNA is the primary target of radiation sterilization (damaged via ionization/free radicals or excitation)."},
+    {id:"L3-Q3",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Besides radioactive Cobalt-60 (Co-60), what other source is used for ionizing radiation sterilization?",
+     options:["Machine-generated accelerated electrons","Infrared tungsten lamps","Low-pressure mercury UV tubes","Pressurized steam boilers"],
+     answer:0,explanation:"Ionizing radiation sterilization utilizes gamma rays from Co-60 isotopes or machine-generated accelerated electrons."},
+    {id:"L3-Q4",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"The indirect lethal action of gamma rays on microbial cells is mediated by the generation of:",
+     options:["Thymine dimers","Free radicals and hydrogen peroxide (H2O2)","Sulfhydryl peptide chains","Protective organic coatings"],
+     answer:1,explanation:"Gamma rays act directly on DNA and indirectly by producing free radicals and H2O2, powerful oxidizing agents that degrade biologically vital molecules."},
+    {id:"L3-Q5",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Application & Analysis",
+     stem:"Which group of prepacked disposable medical items is classically sterilized by Gamma rays?",
+     options:["Dusting powders and paraffin dressings","Plastic syringes, sutures, catheters, cannulas, transfusion sets, surgical gloves, and vaccines","Nutrient agar flasks and glass Petri dishes","Empty contaminated hospital rooms"],
+     answer:1,explanation:"Gamma irradiation is ideal for heat-sensitive prepacked disposables (plastic syringes, sutures, catheters, transfusion sets, gloves) and vaccines."},
+    {id:"L3-Q6",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Deduction & Inference",
+     stem:"How do bacterial spores respond to Ultraviolet (UV) radiation compared to vegetative bacteria?",
+     options:["Spores are more sensitive than vegetative bacteria","Most vegetative bacteria are susceptible, whereas bacterial spores are highly resistant","Both are equally and rapidly eradicated by UV","Neither vegetative bacteria nor spores are affected by UV"],
+     answer:1,explanation:"UV is less lethal and less efficient than gamma irradiation; vegetative bacteria are susceptible, spores are highly resistant, and viral susceptibility is variable."},
+    {id:"L3-Q7",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Prolonged exposure of humans to UV disinfectant lamps can cause:",
+     options:["Severe thermal steam burns","Eye damage, skin burns, and skin cancer","Acute respiratory wheezing from gas inhalation","Systemic heavy metal toxicity"],
+     answer:1,explanation:"UV light damages human eyes, and prolonged exposure causes skin burns and skin cancer."},
+    {id:"L3-Q8",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Deduction & Inference",
+     stem:"How does sterilization by filtration fundamentally differ from heat, radiation, and chemical methods?",
+     options:["It destroys spores by oxidation","It does not kill microorganisms; it physically removes them","It alkylates microbial enzymes","It requires temperatures above 121°C"],
+     answer:1,explanation:"Filtration is a mechanical removal method—microorganisms are physically retained on/within the filter rather than killed."},
+    {id:"L3-Q9",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Application & Analysis",
+     stem:"Which heat-sensitive pharmaceutical liquids are best sterilized by filtration?",
+     options:["Fixed oils and soft paraffin ointments","Infusions, vaccines, and hormones","Crystalline bulk antibiotics","Dusting powders like talc and kaolin"],
+     answer:1,explanation:"Filtration is ideal for large volumes of heat-sensitive liquids such as infusions, vaccines, and hormones."},
+    {id:"L3-Q10",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Because sintered ceramic filters are reusable, how are they sterilized before reuse?",
+     options:["Immersion in 70% ethanol only","Autoclaving or in the hot air oven","Passing over a Bunsen flame until red hot","UV irradiation inside a safety cabinet"],
+     answer:1,explanation:"Sintered ceramic filters are reusable and can be sterilized by autoclaving or in a hot air oven."},
+    {id:"L3-Q11",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Which bacterial filter type suffers from the disadvantage that wet pads may break during filtration when pressure is applied?",
+     options:["Sintered ceramic candles","Sintered borosilicate glass filters","Fibrous pads","Nylon membrane filters"],
+     answer:2,explanation:"Fibrous pads (compressed asbestos + cellulose) may break when wet under applied pressure, shed fibers, impart alkalinity, adsorb drugs, and are single-use."},
+    {id:"L3-Q12",type:"mcq",section:"mcq",difficulty:"Hard",reasoning:"Direct Recall",
+     stem:"How must fibrous pads be mounted before being sterilized by autoclaving?",
+     options:["Sealed inside polyethylene bags with CO2","Supported on perforated metal discs inside a special glass or metal holder","Suspended freely in distilled water","Mounted directly onto plastic syringes"],
+     answer:1,explanation:"Fibrous pads are sterilized by autoclaving after being supported on perforated metal discs in a special glass or metal holder."},
+    {id:"L3-Q13",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"What is a syringe filter?",
+     options:["A sintered porcelain candle attached to a vacuum flask","A membrane filter fitted directly to a syringe","A borosilicate glass funnel with a clamp","A fibrous asbestos pad used for viscous oils"],
+     answer:1,explanation:"Membrane filters are supplied either as discs of variable diameters or fitted to a syringe as syringe filters."},
+    {id:"L3-Q14",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Which set of physical properties describes Ethylene Oxide (EtO) at room temperature?",
+     options:["Yellow, non-flammable liquid with pungent choking odor","Colorless, highly reactive, flammable, and explosive gas with a sweet odor","Odorless, inert, non-toxic solid powder","Dark brown aqueous solution with acidic pH"],
+     answer:1,explanation:"Ethylene oxide is a colorless, highly reactive, flammable, and explosive gas at room temperature with a sweet odor, handled in metal cylinders/bottles."},
+    {id:"L3-Q15",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"What is the typical exposure time required for Ethylene Oxide sterilization?",
+     options:["15 minutes","1 to 4 hours","30 seconds","3 successive days"],
+     answer:1,explanation:"Ethylene oxide has a relatively slow action requiring an exposure time of 1–4 hours."},
+    {id:"L3-Q16",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"Which pharmaceutical dosage form is specifically suitable for sterilization by Ethylene Oxide?",
+     options:["Crystalline raw drug substances","Eye drops in plastic bottles and thermolabile powders in rubber-capped vials","Aqueous nutrient broths in open flasks","Glass ampoules requiring depyrogenation"],
+     answer:1,explanation:"EtO penetrates plastics and rubber, making it suitable for plastic-bottled eye drops, rubber-capped vials of thermolabile powders, catheters, gloves, and non-reactive antibiotics/hormones."},
+    {id:"L3-Q17",type:"mcq",section:"mcq",difficulty:"Hard",reasoning:"Deduction & Inference",
+     stem:"What reduces the sterilizing effectiveness of Formaldehyde gas in the presence of organic matter?",
+     options:["Organic matter neutralizes its flammability","It forms protective coatings around microorganisms","It converts formaldehyde into ozone","It causes the gas to freeze at 22°C"],
+     answer:1,explanation:"In the presence of organic matter, formaldehyde forms protective coatings around microorganisms, shielding them from inactivation."},
+    {id:"L3-Q18",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Which acute toxic effects are caused by inhalation or contact with Formaldehyde gas?",
+     options:["Skin cancer only after years of exposure","Immediate eye, nose, throat, and skin irritation with coughing and wheezing","Severe thermal burns from steam","Mild sweet-smelling sedation"],
+     answer:1,explanation:"Formaldehyde is a strong-smelling, very irritating gas causing immediate eye, nose, throat, and skin irritation along with coughing and wheezing."},
+    {id:"L3-Q19",type:"mcq",section:"mcq",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"How long does liquid chemical sterilization by immersion in 1%–2% Glutaraldehyde typically last?",
+     options:["15 seconds","5 minutes","Up to several hours depending on the device","30 seconds of flaming"],
+     answer:2,explanation:"Sterilizing heat-sensitive immersible devices in 1%–2% glutaraldehyde solution lasts up to several hours depending on the device."},
+    {id:"L3-Q20",type:"mcq",section:"mcq",difficulty:"Easy",reasoning:"Application & Analysis",
+     stem:"Which delicate medical devices are primary targets for liquid sterilization/high-level disinfection with Glutaraldehyde?",
+     options:["Paper surgical dressings and blankets","Endoscopes, bronchoscopes, ENT tools, and dialysis equipment","Bulk thermostable powders","Empty hospital rooms after infectious outbreaks"],
+     answer:1,explanation:"Glutaraldehyde sterilizes heat-sensitive lensed and delicate immersible instruments such as endoscopes, bronchoscopes, ENT tools, and dialysis equipment."},
+
+    // True / False (12)
+    {id:"L3-Q21",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Ionizing radiation (Gamma rays) has a shorter wavelength than non-ionizing UV radiation.",
+     answer:true,explanation:"Shorter wavelength corresponds to higher photon energy capable of ionizing atoms."},
+    {id:"L3-Q22",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"In gamma sterilization, absorbed radiation dose is the only critical parameter controlling reproducibility.",
+     answer:true,explanation:"Gamma sterilization has excellent reproducibility because dose is the sole critical parameter, insensitive to humidity/temperature."},
+    {id:"L3-Q23",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Application & Analysis",
+     stem:"UV radiation possesses deep penetrating power and is ideal for sterilizing prepacked disposable syringes inside sealed boxes.",
+     answer:false,explanation:"UV has poor penetration; gamma rays are used for prepacked sealed items."},
+    {id:"L3-Q24",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Biological safety cabinets commonly incorporate a UV radiation source to decontaminate their interior surfaces.",
+     answer:true,explanation:"UV disinfects clean exposed surfaces like inoculation hoods and biological safety cabinets."},
+    {id:"L3-Q25",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"Sterilization by filtration removes both viable bacteria and bacterial endotoxins completely from solutions.",
+     answer:false,explanation:"Filtration removes microorganisms but does NOT remove endotoxins."},
+    {id:"L3-Q26",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Sintered ceramic filters suffer from leaking, medicament adsorption, and difficulty in cleaning.",
+     answer:true,explanation:"Those are the 3 main disadvantages of sintered ceramic porcelain candles."},
+    {id:"L3-Q27",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Membrane filters can be cleaned and reused repeatedly across multiple production batches.",
+     answer:false,explanation:"Their main disadvantage is that they are used once and then discarded."},
+    {id:"L3-Q28",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Deduction & Inference",
+     stem:"Fibrous pads clog more rapidly than sintered glass filters and cannot be used for viscous solutions.",
+     answer:false,explanation:"Fibrous pads clog less and ARE suitable for viscous solutions; sintered glass clogs rapidly."},
+    {id:"L3-Q29",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Both ethylene oxide and formaldehyde are sporicidal gases used in cold sterilization.",
+     answer:true,explanation:"Both have sporicidal action and are used as cold sterilizing gases."},
+    {id:"L3-Q30",type:"tf",section:"tf",difficulty:"Hard",reasoning:"Deduction & Inference",
+     stem:"Ethylene oxide easily penetrates crystal lattices, making it the method of choice for crystalline drug substances.",
+     answer:false,explanation:"EtO cannot penetrate crystals and is NOT used for crystalline substances."},
+    {id:"L3-Q31",type:"tf",section:"tf",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Formaldehyde gas works best under completely dry conditions (0% relative humidity).",
+     answer:false,explanation:"Optimal efficacy requires ~70% relative humidity (typically 60–80%) at about 22°C."},
+    {id:"L3-Q32",type:"tf",section:"tf",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Glutaraldehyde functions as a strong biocide, protein cross-linker, and high-level disinfectant for immersible devices.",
+     answer:true,explanation:"Used as a 1–2% solution for heat-sensitive medical and surgical tools."},
+
+    // Definition (3)
+    {id:"L3-Q33",type:"definition",section:"definition",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Differentiate by definition between Ionization and Excitation in radiation sterilization.",
+     modelAnswer:"Ionization occurs when incoming radiation has energy equal to or greater than an electron's binding energy, expelling the electron from the atom (e.g., gamma rays). Excitation occurs when radiation energy is lower than binding energy, shifting the electron to a higher energy level (e.g., UV light).",
+     explanation:"Ionization produces far more lethal cellular and DNA damage than excitation."},
+    {id:"L3-Q34",type:"definition",section:"definition",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Define: Gaseous Sterilization (Cold Sterilization).",
+     modelAnswer:"A low-temperature chemical sterilization method using sporicidal gases (such as ethylene oxide or formaldehyde) to destroy bacteria, viruses, fungi, and resistant spores on items sensitive to heat or moisture.",
+     explanation:"Essential for thermolabile plastics, rubber, sutures, and delicate instruments."},
+    {id:"L3-Q35",type:"definition",section:"definition",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Define: Liquid Chemical Sterilization.",
+     modelAnswer:"A method of sterilizing immersible heat-sensitive medical and surgical devices by fully submerging them in a liquid sterilant solution (such as 1%–2% glutaraldehyde).",
+     explanation:"Used for delicate lensed devices like endoscopes and bronchoscopes that cannot withstand autoclaving."},
+
+    // Short Notes (3)
+    {id:"L3-Q36",type:"short_note",section:"short_note",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Explain both the Direct and Indirect mechanisms of action of Ultraviolet (UV) radiation on microbial cells.",
+     modelAnswer:"Direct effect: UV causes formation of thymine dimers (two adjacent thymine bases in DNA abnormally linked by covalent bonds), which inhibits DNA replication. Indirect effect: UV produces oxidizing agents such as hydrogen peroxide (H2O2) and ozone (O3), causing DNA degradation and cell death.",
+     explanation:"UV damages DNA primarily via excitation and dimerization, plus oxidative stress."},
+    {id:"L3-Q37",type:"short_note",section:"short_note",difficulty:"Hard",reasoning:"Application & Analysis",
+     stem:"Compare the filtration mechanism of Sintered Ceramic filters vs. Membrane filters, and explain why membrane filters are uniquely used for sterility testing.",
+     modelAnswer:"In sintered ceramic filters, pores are LARGER than the microbial diameter, but they are long, irregular, and have sharp turns where microbes lodge and become trapped. In membrane filters, pores are SMALLER than the bacterial diameter so bacteria are retained strictly on the filter surface with zero chance of passing through and zero drug adsorption; collected organisms remain on the surface where they can be directly cultured and counted for sterility testing.",
+     explanation:"Depth-trapping (ceramics/glass/pads) differs fundamentally from surface-sieving (membrane filters)."},
+    {id:"L3-Q38",type:"short_note",section:"short_note",difficulty:"Medium",reasoning:"Application & Analysis",
+     stem:"Explain the mechanism of action of Ethylene Oxide (EtO) and Give Reason why it is mixed with CO2.",
+     modelAnswer:"Mechanism: EtO kills microorganisms by alkylation of sulfhydryl, amino, hydroxyl, and carboxyl groups of microbial proteins and imino groups of nucleic acids. Reason for CO2: Concentrations of EtO greater than 3% in air are highly inflammable and explosive, so it is mixed with inert CO2 to eliminate the explosion hazard.",
+     explanation:"Mixing EtO with CO2 makes it safe to handle in industrial/hospital sterilizers."},
+
+    // Matching (2)
+    {id:"L3-Q39",type:"matching",section:"matching",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Match each Bacterial Filter Type (Column A) with its composition and key features (Column B):",
+     pairs:[
+       {left:"Sintered Ceramics",right:"Porcelain hollow cylinders ('candles'); reusable, but difficult to clean and adsorbs drugs"},
+       {left:"Sintered Glass",right:"Borosilicate glass; reusable and easily cleaned, but slow flow rate and clogs rapidly"},
+       {left:"Fibrous Pads",right:"Compressed asbestos + cellulose; clogs less & fits viscous liquids, but imparts alkalinity & sheds fibers"},
+       {left:"Membrane Filters",right:"Polyvinyl chloride (PVC) or nylon discs; high flow rate, zero drug adsorption, single-use"}
+     ],
+     explanation:"Each filter type balances reusability, flow rate, medicament adsorption, and filtrate purity."},
+    {id:"L3-Q40",type:"matching",section:"matching",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Match each Non-Thermal Sterilizing Agent (Column A) with its hallmark parameter or feature (Column B):",
+     pairs:[
+       {left:"Gamma Rays (Co-60)",right:"Validated medical device dose of 25 kGy; sterilizes inside final sealed packaging"},
+       {left:"UV Radiation",right:"Used for air in aseptic areas, water, and vaccine production surfaces; poor penetration"},
+       {left:"Ethylene Oxide",right:"Powerful penetration through paper, fabrics, plastics & rubber; cannot penetrate crystals"},
+       {left:"Formaldehyde Gas",right:"Strong reducing & alkylating agent; optimal at ~70% RH & 22°C for 3–5 h room fumigation"},
+       {left:"Glutaraldehyde",right:"1–2% liquid protein cross-linker for immersing endoscopes and dialysis tools"}
+     ],
+     explanation:"Selecting the right cold/non-thermal sterilant depends on packaging, material state, and device immersibility."},
+
+    // Enumerate (3)
+    {id:"L3-Q41",type:"enumerate",section:"enumerate",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Enumerate 5 advantages of Gamma radiation sterilization.",
+     modelAnswer:"1) Deep penetration (sterilizes products inside final sealed packaging, giving long-shelf-life sterility). 2) Cold process (no significant heating; ideal for heat-sensitive items). 3) No chemical residuals and no aeration required. 4) Continuous industrial process with excellent reproducibility. 5) Insensitive to load humidity and temperature.",
+     explanation:"Gamma irradiation is the premier industrial cold sterilization method for disposable medical kits."},
+    {id:"L3-Q42",type:"enumerate",section:"enumerate",difficulty:"Medium",reasoning:"Direct Recall",
+     stem:"Enumerate 4 limitations/disadvantages of Gamma radiation sterilization.",
+     modelAnswer:"1) High capital facility cost (only economical at industrial scale). 2) Periodic replenishment of Cobalt-60 source every few years (limited, tightly controlled supply). 3) Heavy regulatory and security overhead for radioactive source handling and transport. 4) Strict operator radiation safety monitoring required.",
+     explanation:"Economic and regulatory constraints confine gamma sterilization to specialized industrial facilities."},
+    {id:"L3-Q43",type:"enumerate",section:"enumerate",difficulty:"Easy",reasoning:"Direct Recall",
+     stem:"Enumerate the 3 disadvantages of Sterilization by Filtration.",
+     modelAnswer:"1) Only liquids and gases can be sterilized by this process. 2) Filters are expensive to replace, particularly nano-filters. 3) Does not remove bacterial endotoxins (pyrogens).",
+     explanation:"Filtration requires separate depyrogenation steps when preparing injectable pharmaceutical solutions."}
+  ]
+};
+
+/* =========================================================
+   3. SEARCHABLE REFERENCE TABLE DATA (3 TABS)
+   ========================================================= */
+const REF_DATA = [
+  {
+    headers:["Method / System","Conditions / Parameters","Mechanism / Features","Indicators / Applications"],
+    rows:[
+      ["Dry Heat — Hot Air Oven","160°C/2h | 170°C/1h | 180°C/30m","Oxidation of microbial proteins; depyrogenates glass","BI: Bacillus subtilis var. niger | Glassware, oils, paraffin, powders"],
+      ["Dry Heat — IR Oven","~180°C for ~17 min (conveyor tunnel)","IR absorbed & converted to heat energy","Instruments & glassware in continuous tunnel"],
+      ["Dry Heat — Red Heat / Flaming / Incineration","Bunsen flame / Incinerator","Oxidation / Burning","Red heat: loops/wires; Flaming: scalpels/slides; Incineration: pathological waste"],
+      ["Moist Heat — Pasteurization","Holding: 62°C/30m→7°C; Flash: 72°C/15s→4°C","Reduces microbes (NOT sterilization)","Milk & food spoilage prevention"],
+      ["Moist Heat — Vaccines","Cholera: 56°C/1h; Plague: 55°C/15m","Kills microbe without affecting antigenicity","Heat-sensitive bacterial vaccines"],
+      ["Moist Heat — Boiling / Steaming / Tyndallization","Boiling: 100°C/30m (water 5m); Steam: 100°C/90m; Tyndallization: 100°C/30m × 3d","Coagulation/denaturation; Tyndallization germinates spores at 37°C","Heat-sensitive media (Tyndallization); boiling spares some spores"],
+      ["Moist Heat — Autoclave","B.P.: 115–116°C/30m | U.S.P.: 121°C/15m","Coagulation/denaturation (-SH release) by saturated steam","CI: Witness tube, Klintex, Browne's tube, Hour-glass; BI: Geobacillus stearothermophilus"],
+      ["Ionizing Radiation (Gamma)","Co-60 or accelerated electrons; 25 kGy","Direct DNA damage + Indirect free radicals & H2O2","Physical: Dosimeter; BI: Bacillus pumilus, Micrococcus radiodurans | Prepacked disposables"],
+      ["Non-Ionizing Radiation (UV)","Longer wavelength than gamma","Excitation: Thymine dimers + Indirect H2O2 & O3","Poor penetration; aseptic air, water, biosafety cabinet surfaces"],
+      ["Filtration (Mechanical)","Ceramics, Sintered glass, Fibrous pads, Membrane (PVC/Nylon)","Physical removal (does NOT kill or remove endotoxins)","Physical: Bubble point; Challenge: Pseudomonas diminuta, Serratia marcescens"],
+      ["Ethylene Oxide (EtO)","1–4h; mixed with CO2 (>3% explosive)","Alkylation of protein & nucleic acid groups","CI: Royce & Bowler sachet; BI: Bacillus subtilis | Plastics, rubber, eye drops (not crystals)"],
+      ["Formaldehyde / Glutaraldehyde","Form: 70% RH, 22°C, 3–5h; Glut: 1–2% liquid","Form: Reducing/alkylating; Glut: Protein cross-linker","Form: room fumigation; Glut: endoscopes, bronchoscopes, dialysis tools"],
+      ["Sterility Testing","FTM (aerobic/anaerobic) & TSB (fungi/aerobes), 14 days","Direct Inoculation or Membrane Filtration (<0.45 µm)","Turbidity = non-sterile; Clear = sterile"],
+      ["Aseptic Area & Pyrogens","HEPA 99.97% @ 0.3µm, +ve pressure, Black→Grey→White","RPT (rabbit fever) & LAL (Limulus polyphemus gel-clot/chromogenic)","Prevents microbial, particulate & endotoxin (LPS Lipid A) contamination"]
+    ]
+  },
+  {
+    headers:["Class / Drug","Target / MOA","Spectrum","Key Clinical Notes"],
+    rows:[
+      ["Penicillins (G, V, Oxacillin, Ampicillin, Amoxicillin, Carbenicillin)","Cell wall: Bind PBPs (transpeptidase), block cross-linking","G/V: Narrow G+; Oxacillin: MSSA; Amp/Amox: Broad; Carbenicillin: Pseudomonas","Clavulanic acid & Sulbactam inhibit β-lactamase (Augmentin, Unasyn)"],
+      ["Cephalosporins (1st–4th Gen)","Cell wall: Bind PBPs, bactericidal","1st (Cefazolin/Cephalexin): G+; 2nd (Cefoxitin/Cefaclor): G-/anaerobes; 3rd (Ceftriaxone/Cefotaxime/Ceftazidime): G-; 4th (Cefepime): Broad + Pseudomonas","Modified ring gives higher β-lactamase stability"],
+      ["Carbapenems (Imipenem, Meropenem)","Cell wall: Bind PBPs, rapid lysis","Broadest: G+, G- (ESBL/Pseudomonas), Anaerobes","Serious infections (peritonitis, ruptured GI)"],
+      ["Monobactams (Aztreonam)","Cell wall: Binds PBP3","Aerobic Gram-negative rods ONLY (incl. Pseudomonas)","Stable to most β-lactamases"],
+      ["Vancomycin / Cycloserine","Vanc: Caps D-Ala-D-Ala; Cyclo: D-Ala analog blocks D-Ala-D-Ala synthesis","Vanc: G+ (MRSA); Cyclo: Drug-resistant TB","Non-β-lactam cell wall inhibitors"],
+      ["Polymyxin B & E (Colistin)","Cell membrane: Displaces Mg2+/Ca2+, disrupts LPS/phospholipids","Narrow Gram-negative","Topical/ocular ointments & ear/eye drops"],
+      ["Aminoglycosides (Streptomycin, Gentamicin, Tobramycin)","Protein synthesis: 30S ribosomal subunit","Broad, mainly Gram-negative aerobes; Strep: TB","Gentamicin: sepsis/UTIs; Tobramycin: Pseudomonas/eye"],
+      ["Tetracyclines (Doxycycline, Chlortetracycline)","Protein synthesis: 30S (blocks aminoacyl-tRNA at A-site)","Broad, bacteriostatic (Mycoplasma, Chlamydia, Rickettsia)","Acne, cholera, brucellosis, plague, syphilis"],
+      ["Chloramphenicol / Clindamycin / Macrolides","Protein synthesis: 50S subunit","Chlor: Broad; Clinda: Narrow (skin/soft tissue); Macrolides (Erythro/Azithro): Penicillin-allergic patients","Chlor inhibits peptidyl transferase; Macrolides block elongation"],
+      ["Quinolones (1st–4th Gen)","Nucleic acid: Inhibit DNA gyrase (bactericidal)","1st (Nalidixic): G-; 2nd (Cipro): G-/Pseudomonas; 3rd (Levo): +G+/atypicals; 4th (Trova): +anaerobes","Broad-spectrum synthetic antimicrobials"],
+      ["Rifamycins (Rifampicin)","Nucleic acid: Inhibits RNA polymerase β-subunit","Broad, bactericidal vs Mycobacterium tuberculosis","Penetrates CSF → tuberculous meningitis"],
+      ["Sulfonamides + Trimethoprim","Metabolic: PABA analog / Folic acid synthesis","Broad G+ & G- (UTIs, bronchitis, diarrhea)","Combination (Co-trimoxazole) converts static → bactericidal"]
+    ]
+  },
+  {
+    headers:["Category / Agent","Mechanism / Properties","Activity / Notes","Primary Uses"],
+    rows:[
+      ["Phenols / Cresols / Triclosan","Disrupt cell membranes & denature proteins","Bactericidal, fungicidal, virucidal (NOT sporicidal); active at acid pH","Disinfectants (Lysol), soaps (triclosan); reduced by organic matter"],
+      ["Halogens (Iodine, Iodophors, Chlorine)","Iodine: binds tyrosine; Chlorine: disrupts disulfide bonds","Can be sporicidal (iodophors milder, not sporicidal)","Betadine (skin surgery); Hypochlorites (water, pools)"],
+      ["Alcohols (70% Ethanol, Isopropanol)","Dissolve membrane lipids & coagulate proteins","Not sporicidal (unless 1% HCl/H2SO4 added); no residue","Skin antisepsis; Isopropanol more bactericidal & less volatile"],
+      ["Heavy Metals (Ag, Hg, Cu, Se, Zn)","Inactivate proteins / disrupt membranes","Not sporicidal (except Se kills fungal spores)","Ag: burn dressings; Hg: thimerosal; Cu: algae; Se: dandruff; ZnO: antifungal"],
+      ["QACs (Benzalkonium chloride)","Surfactants altering membrane permeability","Effective vs G+, fungi, enveloped viruses; NOT sporicidal","Eye drops/nasal spray preservative, wipes, surface disinfectant"],
+      ["Aldehydes (Formalin 37%, Glutaraldehyde 2%)","Crosslink / alkylate proteins & DNA","Glutaraldehyde 2%: cidal 10m, sporicidal 3–10h","Formalin: specimens/vaccines; Glutaraldehyde: hospital instruments"],
+      ["Organic Acid Preservatives","Acetic, Propionic, Sorbic, Lactic, Benzoic","Inhibit moulds/bacteria; Lactic acid aerial bactericide","Foods, bakery, cheeses, pharmaceuticals, topical antifungals"],
+      ["Antivirals","Interferons (I/II/III), Acyclovir, Zidovudine, Idoxuridine, Ribavirin","Acyclovir: DNA pol (Herpes); Zidovudine: RT (HIV); Idoxuridine: HSV keratitis; Ribavirin: HCV/Influenza","Interferons warn nearby cells & treat chronic HBV/HCV"],
+      ["Antifungals","Amphotericin B, Nystatin, Ketoconazole, Clotrimazole, Flucytosine, Griseofulvin","Polyenes bind ergosterol; Azoles alter membrane; Flucytosine: RNA/protein; Griseofulvin: cell division","Nystatin specific for Candida albicans"],
+      ["Antiprotozoals (Metronidazole)","DNA strand breakage","Trichomonas, Entamoeba, Giardia + anaerobic bacteria","Abdominal surgery anaerobes, pseudomembranous colitis"]
+    ]
+  }
+];
+
+/* =========================================================
+   4. APP STATE & PERSISTENCE PER LECTURE
+   ========================================================= */
+const state = {
+  activeLecture: 1,
+  mode: "practice", // 'practice' | 'exam'
+  filterSection: "all",
+  filterDiff: "all",
+  filterReason: "all",
+  reviewOnlyMissed: false,
+  retryMissedIds: null,
+  progressByLecture: {},
+  refTab: 0
+};
+
+function getProg(lecId) {
+  if (!state.progressByLecture[lecId]) {
+    state.progressByLecture[lecId] = {
+      answers: {},      // qId -> number | boolean | object(matching) | string(essay)
+      selfEval: {},     // qId -> 'correct' | 'wrong'
+      revealed: {},     // qId -> true
+      submitted: false
+    };
+  }
+  return state.progressByLecture[lecId];
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.style.display = "none", 2600);
+}
+
+/* =========================================================
+   5. SCORING & EVALUATION HELPERS
+   ========================================================= */
+function isQuestionAnswered(q, prog) {
+  const a = prog.answers[q.id];
+  if (q.type === "mcq" || q.type === "tf") return a !== undefined;
+  if (q.type === "matching") {
+    if (!a) return false;
+    return q.pairs.every((_, i) => a[i] !== undefined && a[i] !== "");
+  }
+  return prog.selfEval[q.id] !== undefined || (typeof a === "string" && a.trim().length > 0);
+}
+
+function getQuestionScore(q, prog) {
+  const a = prog.answers[q.id];
+  if (q.type === "mcq" || q.type === "tf") {
+    return a === q.answer ? 1 : 0;
+  }
+  if (q.type === "matching") {
+    if (!a) return 0;
+    let ok = 0;
+    q.pairs.forEach((p, i) => { if (a[i] === String.fromCharCode(65 + i)) ok++; });
+    return ok / q.pairs.length;
+  }
+  return prog.selfEval[q.id] === "correct" ? 1 : 0;
+}
+
+function isQuestionCorrect(q, prog) {
+  return getQuestionScore(q, prog) >= 0.999;
+}
+
+// Deterministic shuffle for matching Column B per question so answers aren't always A,B,C,D,E
+function getShuffledMatching(q) {
+  if (q._shuffled) return q._shuffled;
+  const items = q.pairs.map((p, idx) => ({origIdx: idx, text: p.right}));
+  // Simple deterministic rotation/swap based on question id hash
+  let seed = 0;
+  for (let i = 0; i < q.id.length; i++) seed = (seed * 31 + q.id.charCodeAt(i)) % 997;
+  for (let i = items.length - 1; i > 0; i--) {
+    seed = (seed * 17 + 13) % 997;
+    const j = seed % (i + 1);
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  const letters = items.map((_, i) => String.fromCharCode(65 + i));
+  const correctLetterByRow = {};
+  items.forEach((it, pos) => { correctLetterByRow[it.origIdx] = letters[pos]; });
+  q._shuffled = { colB: items, letters, correctLetterByRow };
+  return q._shuffled;
+}
+
+// Override matching score to use shuffled letters
+function getQuestionScoreSafe(q, prog) {
+  const a = prog.answers[q.id];
+  if (q.type === "mcq" || q.type === "tf") return a === q.answer ? 1 : 0;
+  if (q.type === "matching") {
+    if (!a) return 0;
+    const sh = getShuffledMatching(q);
+    let ok = 0;
+    q.pairs.forEach((_, i) => { if (a[i] === sh.correctLetterByRow[i]) ok++; });
+    return ok / q.pairs.length;
+  }
+  return prog.selfEval[q.id] === "correct" ? 1 : 0;
+}
+
+/* =========================================================
+   6. RENDERING TOP LECTURE TABS & MAIN VIEW
+   ========================================================= */
+window.refreshLectureTabs = function() {
+  const bar = document.getElementById("lectureBar");
+  bar.innerHTML = LECTURE_META.map(m => {
+    const lec = window.MICRO_LECTURES[m.id];
+    const isLoaded = !!lec;
+    const isActive = state.activeLecture === m.id;
+    return `
+      <button class="lec-tab ${isActive ? 'active' : ''} ${!isLoaded ? 'unloaded' : ''}" onclick="selectLecture(${m.id})">
+        <div>
+          <div class="lec-num">${m.title}</div>
+          <div class="lec-sub">${m.sub}</div>
+        </div>
+        <span class="lec-badge">${isLoaded ? lec.questions.length + ' س' : m.file}</span>
+      </button>
+    `;
+  }).join("");
+  renderApp();
+};
+
+function selectLecture(id) {
+  state.activeLecture = id;
+  state.filterSection = "all";
+  state.filterDiff = "all";
+  state.filterReason = "all";
+  state.reviewOnlyMissed = false;
+  state.retryMissedIds = null;
+  window.refreshLectureTabs();
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function toggleMode() {
+  state.mode = state.mode === "practice" ? "exam" : "practice";
+  const btn = document.getElementById("modeToggleBtn");
+  if (state.mode === "exam") {
+    btn.textContent = "وضع الامتحان / البابل شيت (نشط)";
+    btn.classList.add("exam-active");
+  } else {
+    btn.textContent = "وضع التدريب الفوري";
+    btn.classList.remove("exam-active");
+  }
+  renderApp();
+}
+
+function renderApp() {
+  const main = document.getElementById("appMain");
+  const meta = LECTURE_META.find(x => x.id === state.activeLecture);
+  const lec = window.MICRO_LECTURES[state.activeLecture];
+
+  if (!lec) {
+    main.innerHTML = `
+      <div class="unloaded-card">
+        <h3>${meta.title}: ${meta.sub}</h3>
+        <p style="color:var(--slate-700);margin-bottom:14px">
+          هذه المحاضرة جاهزة للتفعيل التلقائي بمجرد رفع ملف الدفعة الخاص بها في نفس مجلد <b>index.html</b> على GitHub:
+        </p>
+        <p style="margin-bottom:16px"><code>${meta.file}</code></p>
+        <p style="font-size:.86rem;color:var(--slate-500)">
+          يمكنك حالياً التدرب على المحاضرات 1 و 2 و 3 فوراً، ثم طلب الدفعة التالية لرفع ملف <code>${meta.file}</code> معها.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  const prog = getProg(lec.id);
+  const sectionsPresent = [...new Set(lec.questions.map(q => q.section))];
+  const answeredCount = lec.questions.filter(q => isQuestionAnswered(q, prog)).length;
+
+  let html = `
+    <div class="lec-banner">
+      <div>
+        <h2>${lec.arTitle}</h2>
+        <div class="en-sub">${lec.title}</div>
+      </div>
+      <div class="stats-pills">
+        <span class="pill teal">إجمالي الأسئلة: ${lec.questions.length}</span>
+        <span class="pill">تمت الإجابة: ${answeredCount} / ${lec.questions.length}</span>
+        <span class="pill">${state.mode === "exam" ? "وضع الامتحان" : "تدريب فوري"}</span>
+      </div>
+    </div>
+  `;
+
+  // Post-exam Analytics Dashboard
+  if (state.mode === "exam" && prog.submitted) {
+    html += renderAnalytics(lec, prog);
+  }
+
+  // Smart Filters
+  html += `
+    <div class="filters-card">
+      <div class="sec-pills">
+        <button class="sec-pill ${state.filterSection==='all'?'active':''}" onclick="setFilter('section','all')">الكل (${lec.questions.length})</button>
+        ${sectionsPresent.map(sec => {
+          const cnt = lec.questions.filter(q => q.section === sec).length;
+          return `<button class="sec-pill ${state.filterSection===sec?'active':''}" onclick="setFilter('section','${sec}')">${SECTION_LABELS[sec]||sec} (${cnt})</button>`;
+        }).join("")}
+      </div>
+      <div class="filter-group">
+        <label>الصعوبة:</label>
+        <select class="filter-select" onchange="setFilter('diff',this.value)">
+          <option value="all" ${state.filterDiff==='all'?'selected':''}>الكل</option>
+          <option value="Easy" ${state.filterDiff==='Easy'?'selected':''}>Easy</option>
+          <option value="Medium" ${state.filterDiff==='Medium'?'selected':''}>Medium</option>
+          <option value="Hard" ${state.filterDiff==='Hard'?'selected':''}>Hard</option>
+        </select>
+        <label>نوع التفكير:</label>
+        <select class="filter-select" onchange="setFilter('reason',this.value)">
+          <option value="all" ${state.filterReason==='all'?'selected':''}>الكل</option>
+          <option value="Direct Recall" ${state.filterReason==='Direct Recall'?'selected':''}>Direct Recall</option>
+          <option value="Deduction & Inference" ${state.filterReason==='Deduction & Inference'?'selected':''}>Deduction &amp; Inference</option>
+          <option value="Application & Analysis" ${state.filterReason==='Application & Analysis'?'selected':''}>Application &amp; Analysis</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        ${state.reviewOnlyMissed ? `<button class="btn btn-outline" onclick="clearMissedFilter()">عرض كل الأسئلة</button>` : ""}
+        <button class="btn btn-outline" onclick="resetLecture(${lec.id})">إعادة تعيين المحاضرة</button>
+      </div>
+    </div>
+  `;
+
+  // Exam Mode Navigator Grid
+  if (state.mode === "exam") {
+    html += `
+      <div class="nav-card">
+        <div class="nav-header">
+          <div style="font-weight:800;font-size:.92rem;color:var(--navy)">شبكة التنقل السريع (Navigator Grid)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${!prog.submitted ? `<button class="btn btn-primary" onclick="submitExam(${lec.id})">تسليم الامتحان وعرض التحليل</button>` : `<span class="pill teal">تم التسليم</span>`}
+          </div>
+        </div>
+        <div class="nav-grid">
+          ${lec.questions.map((q, idx) => {
+            let cls = "";
+            if (prog.submitted) cls = getQuestionScoreSafe(q, prog) >= 0.999 ? "correct" : "wrong";
+            else if (isQuestionAnswered(q, prog)) cls = "answered";
+            return `<button class="nav-dot ${cls}" onclick="scrollToQ('${q.id}')">${idx+1}</button>`;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  // Filter questions
+  let filtered = lec.questions.filter(q => {
+    if (state.retryMissedIds && !state.retryMissedIds.includes(q.id)) return false;
+    if (state.reviewOnlyMissed && getQuestionScoreSafe(q, prog) >= 0.999) return false;
+    if (state.filterSection !== "all" && q.section !== state.filterSection) return false;
+    if (state.filterDiff !== "all" && q.difficulty !== state.filterDiff) return false;
+    if (state.filterReason !== "all" && q.reasoning !== state.filterReason) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    html += `<div class="unloaded-card"><h3>لا توجد أسئلة مطابقة للفلتر الحالي</h3></div>`;
+  } else {
+    let lastSec = null;
+    filtered.forEach(q => {
+      const globalIdx = lec.questions.findIndex(x => x.id === q.id) + 1;
+      if (q.section !== lastSec) {
+        lastSec = q.section;
+        const secTotal = filtered.filter(x => x.section === q.section).length;
+        html += `<div class="section-divider"><span>${SECTION_LABELS[q.section]||q.section}</span><span>${secTotal} Questions</span></div>`;
+      }
+      html += renderQuestionCard(q, globalIdx, prog);
+    });
+  }
+
+  main.innerHTML = html;
+}
+
+function renderQuestionCard(q, num, prog) {
+  const showFeedback = state.mode === "practice" ? (isQuestionAnswered(q, prog) || prog.revealed[q.id]) : prog.submitted;
+  const diffCls = q.difficulty === "Easy" ? "tag-easy" : q.difficulty === "Medium" ? "tag-med" : "tag-hard";
+  let body = "";
+
+  if (q.type === "mcq") {
+    const picked = prog.answers[q.id];
+    body = `<div class="options-list">` + q.options.map((opt, idx) => {
+      let cls = "";
+      if (showFeedback) {
+        if (idx === q.answer) cls = "correct";
+        else if (picked === idx) cls = "wrong";
+      } else if (picked === idx) cls = "selected";
+      const letter = String.fromCharCode(65 + idx);
+      return `
+        <button class="opt-btn ${cls}" onclick="answerMcq('${q.id}',${idx})">
+          <span class="opt-bubble">${letter}</span>
+          <span>${opt}</span>
+        </button>`;
+    }).join("") + `</div>`;
+  } else if (q.type === "tf") {
+    const picked = prog.answers[q.id];
+    const choices = [{val:true,label:"True",b:"T"},{val:false,label:"False",b:"F"}];
+    body = `<div class="options-list">` + choices.map(c => {
+      let cls = "";
+      if (showFeedback) {
+        if (c.val === q.answer) cls = "correct";
+        else if (picked === c.val) cls = "wrong";
+      } else if (picked === c.val) cls = "selected";
+      return `
+        <button class="opt-btn ${cls}" onclick="answerTf('${q.id}',${c.val})">
+          <span class="opt-bubble">${c.b}</span>
+          <span>${c.label}</span>
+        </button>`;
+    }).join("") + `</div>`;
+  } else if (q.type === "matching") {
+    const sh = getShuffledMatching(q);
+    const ansObj = prog.answers[q.id] || {};
+    body = `
+      <div class="match-wrap">
+        <div class="match-col">
+          <h4>Column A</h4>
+          ${q.pairs.map((p, i) => {
+            const val = ansObj[i] || "";
+            let sCls = "";
+            if (showFeedback) sCls = (val === sh.correctLetterByRow[i]) ? "ok" : "bad";
+            return `
+              <div class="match-row">
+                <span><b>${i+1}.</b> ${p.left}</span>
+                <select class="match-select ${sCls}" onchange="answerMatch('${q.id}',${i},this.value)">
+                  <option value="">--</option>
+                  ${sh.letters.map(L => `<option value="${L}" ${val===L?'selected':''}>${L}</option>`).join("")}
+                </select>
+              </div>`;
+          }).join("")}
+        </div>
+        <div class="match-col">
+          <h4>Column B</h4>
+          ${sh.colB.map((it, idx) => `<div class="match-b-item"><b>${sh.letters[idx]}.</b> ${it.text}</div>`).join("")}
+        </div>
+      </div>
+    `;
+  } else {
+    // Written: definition, short_note, enumerate
+    const textVal = prog.answers[q.id] || "";
+    const canReveal = state.mode === "practice" || prog.submitted;
+    const isRev = prog.revealed[q.id] || prog.submitted;
+    const ev = prog.selfEval[q.id];
+    body = `
+      <textarea class="essay-box" placeholder="Write your answer here in English..." oninput="saveEssay('${q.id}',this.value)">${textVal}</textarea>
+      <div class="essay-actions">
+        ${canReveal ? `<button class="btn btn-outline" onclick="toggleReveal('${q.id}')">${isRev ? 'إخفاء الإجابة النموذجية' : 'إظهار الإجابة النموذجية'}</button>` : `<span style="font-size:.82rem;color:var(--slate-500)">تظهر الإجابة النموذجية بعد تسليم الامتحان</span>`}
+      </div>
+      ${isRev ? `
+        <div class="self-eval">
+          <span style="font-size:.82rem;font-weight:700;color:var(--slate-700);align-self:center">قيّم إجابتك لتُحسب في الدرجة:</span>
+          <button class="self-btn ${ev==='correct'?'picked-ok':''}" onclick="setSelfEval('${q.id}','correct')">إجابتي صحيحة ✅</button>
+          <button class="self-btn ${ev==='wrong'?'picked-bad':''}" onclick="setSelfEval('${q.id}','wrong')">تحتاج مراجعة ❌</button>
+        </div>
+      ` : ""}
+    `;
+  }
+
+  let expHtml = "";
+  const shouldShowExp = (q.type === "mcq" || q.type === "tf" || q.type === "matching")
+    ? showFeedback
+    : (prog.revealed[q.id] || prog.submitted);
+
+  if (shouldShowExp) {
+    let ansLine = "";
+    if (q.type === "mcq") ansLine = `Correct Answer: ${String.fromCharCode(65 + q.answer)}) ${q.options[q.answer]}`;
+    else if (q.type === "tf") ansLine = `Correct Answer: ${q.answer ? "True" : "False"}`;
+    else if (q.type === "matching") {
+      const sh = getShuffledMatching(q);
+      ansLine = "Correct Pairs: " + q.pairs.map((_, i) => `${i+1}→${sh.correctLetterByRow[i]}`).join(" | ");
+    } else {
+      ansLine = `Model Answer: ${q.modelAnswer}`;
+    }
+    expHtml = `
+      <div class="exp-box">
+        <div class="model-ans">${ansLine}</div>
+        <div><b>Explanation:</b> ${q.explanation}</div>
+      </div>`;
+  }
+
+  return `
+    <div class="q-card" id="card-${q.id}">
+      <div class="q-meta">
+        <span class="tag tag-num">Q${num}</span>
+        <span class="tag ${diffCls}">${q.difficulty}</span>
+        <span class="tag tag-reason">${q.reasoning}</span>
+        <span class="tag tag-sec">${SECTION_LABELS[q.section]||q.section}</span>
+      </div>
+      <div class="q-stem">${q.stem}</div>
+      ${body}
+      ${expHtml}
+    </div>
+  `;
+}
+
+/* =========================================================
+   7. INTERACTIONS & ANALYTICS DASHBOARD
+   ========================================================= */
+function answerMcq(qId, idx) {
+  const prog = getProg(state.activeLecture);
+  if (state.mode === "exam" && prog.submitted) return;
+  prog.answers[qId] = idx;
+  renderApp();
+}
+function answerTf(qId, val) {
+  const prog = getProg(state.activeLecture);
+  if (state.mode === "exam" && prog.submitted) return;
+  prog.answers[qId] = val;
+  renderApp();
+}
+function answerMatch(qId, rowIdx, letter) {
+  const prog = getProg(state.activeLecture);
+  if (state.mode === "exam" && prog.submitted) return;
+  if (!prog.answers[qId]) prog.answers[qId] = {};
+  prog.answers[qId][rowIdx] = letter;
+  renderApp();
+}
+function saveEssay(qId, val) {
+  const prog = getProg(state.activeLecture);
+  prog.answers[qId] = val;
+}
+function toggleReveal(qId) {
+  const prog = getProg(state.activeLecture);
+  prog.revealed[qId] = !prog.revealed[qId];
+  renderApp();
+}
+function setSelfEval(qId, status) {
+  const prog = getProg(state.activeLecture);
+  prog.selfEval[qId] = status;
+  renderApp();
+}
+function setFilter(kind, val) {
+  if (kind === "section") state.filterSection = val;
+  if (kind === "diff") state.filterDiff = val;
+  if (kind === "reason") state.filterReason = val;
+  renderApp();
+}
+function scrollToQ(qId) {
+  const el = document.getElementById("card-" + qId);
+  if (el) el.scrollIntoView({behavior: "smooth", block: "center"});
+}
+function submitExam(lecId) {
+  const prog = getProg(lecId);
+  prog.submitted = true;
+  renderApp();
+  window.scrollTo({top: 0, behavior: "smooth"});
+  showToast("تم تسليم الامتحان وحساب التحليل الكامل!");
+}
+function resetLecture(lecId) {
+  delete state.progressByLecture[lecId];
+  state.reviewOnlyMissed = false;
+  state.retryMissedIds = null;
+  renderApp();
+  showToast("تمت إعادة تعيين المحاضرة بنجاح.");
+}
+function reviewMissed() {
+  state.reviewOnlyMissed = true;
+  state.retryMissedIds = null;
+  renderApp();
+}
+function clearMissedFilter() {
+  state.reviewOnlyMissed = false;
+  state.retryMissedIds = null;
+  renderApp();
+}
+function retryMissedOnly(lecId) {
+  const lec = window.MICRO_LECTURES[lecId];
+  const prog = getProg(lecId);
+  const missed = lec.questions.filter(q => getQuestionScoreSafe(q, prog) < 0.999).map(q => q.id);
+  if (!missed.length) { showToast("ممتاز! لا توجد أخطاء لإعادة حلها."); return; }
+  missed.forEach(id => { delete prog.answers[id]; delete prog.selfEval[id]; delete prog.revealed[id]; });
+  prog.submitted = false;
+  state.reviewOnlyMissed = false;
+  state.retryMissedIds = missed;
+  renderApp();
+  showToast(`تم تجهيز ${missed.length} سؤال لإعادة الحل فقط.`);
+}
+
+function calcGroupStats(questions, prog, keyFn) {
+  const map = {};
+  questions.forEach(q => {
+    const k = keyFn(q);
+    if (!map[k]) map[k] = {got:0, total:0};
+    map[k].total += 1;
+    map[k].got += getQuestionScoreSafe(q, prog);
+  });
+  return Object.entries(map).map(([label, v]) => ({
+    label,
+    pct: v.total > 0 ? Math.round((v.got / v.total) * 100) : 0,
+    got: Number(v.got.toFixed(1)),
+    total: v.total
+  }));
+}
+
+function renderAnalytics(lec, prog) {
+  const total = lec.questions.length;
+  const got = lec.questions.reduce((s, q) => s + getQuestionScoreSafe(q, prog), 0);
+  const pct = total > 0 ? Math.round((got / total) * 100) : 0;
+  const grade = pct >= 85 ? ["امتياز 🏆","#dcfce7","#166534"]
+              : pct >= 75 ? ["جيد جداً ⭐","#ccfbf1","#0f766e"]
+              : pct >= 60 ? ["جيد 👍","#fef3c7","#92400e"]
+              : ["يحتاج مراجعة 📚","#fee2e2","#991b1b"];
+
+  const byDiff = calcGroupStats(lec.questions, prog, q => q.difficulty);
+  const byReason = calcGroupStats(lec.questions, prog, q => q.reasoning);
+  const bySec = calcGroupStats(lec.questions, prog, q => SECTION_LABELS[q.section] || q.section);
+  const weakest = [...bySec].sort((a,b) => a.pct - b.pct)[0];
+
+  const renderBars = list => list.map(r => `
+    <div class="bar-row">
+      <div class="bar-label"><span>${r.label}</span><span>${r.got}/${r.total} (${r.pct}%)</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${r.pct}%"></div></div>
+    </div>
+  `).join("");
+
+  return `
+    <div class="analytics-card">
+      <div class="score-hero">
+        <div>
+          <div style="font-size:.85rem;color:var(--slate-500);font-weight:700">نتيجة الامتحان — ${lec.arTitle}</div>
+          <div class="score-big">${got.toFixed(1)} / ${total} (${pct}%)</div>
+        </div>
+        <span class="grade-badge" style="background:${grade[1]};color:${grade[2]}">${grade[0]}</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-outline" onclick="reviewMissed()">مراجعة الأخطاء فقط</button>
+          <button class="btn btn-primary" onclick="retryMissedOnly(${lec.id})">إعادة حل الأخطاء فقط</button>
+        </div>
+      </div>
+      ${weakest && weakest.pct < 80 ? `<div class="amber-warn">أكثر قسم يحتاج مراجعة: <b>${weakest.label}</b> (${weakest.pct}%)</div>` : ""}
+      <div class="bars-grid">
+        <div class="bar-group"><h4>التحليل حسب الصعوبة</h4>${renderBars(byDiff)}</div>
+        <div class="bar-group"><h4>التحليل حسب نوع التفكير</h4>${renderBars(byReason)}</div>
+        <div class="bar-group"><h4>التحليل حسب القسم</h4>${renderBars(bySec)}</div>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   8. SEARCHABLE REFERENCE TABLE MODAL
+   ========================================================= */
+function openRefModal() {
+  document.getElementById("refExamWarn").style.display = state.mode === "exam" ? "block" : "none";
+  document.getElementById("refModal").classList.add("open");
+  renderRefTable();
+}
+function closeRefModal() { document.getElementById("refModal").classList.remove("open"); }
+function switchRefTab(idx, btn) {
+  state.refTab = idx;
+  document.querySelectorAll(".ref-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderRefTable();
+}
+function renderRefTable() {
+  const q = (document.getElementById("refSearch").value || "").trim().toLowerCase();
+  const tab = REF_DATA[state.refTab];
+  const rows = tab.rows.filter(r => !q || r.some(c => c.toLowerCase().includes(q)));
+  document.getElementById("refTableEl").innerHTML = `
+    <thead><tr>${tab.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+    <tbody>${rows.length ? rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${tab.headers.length}" style="text-align:center">No matching entries found.</td></tr>`}</tbody>
+  `;
+}
+
+/* =========================================================
+   9. PURE-JS A4 CANVAS PDF EXPORTER (ZERO LIBRARIES)
+   ========================================================= */
+let lastPdfDataUrls = [];
+let lastPdfBlobUrl = null;
+
+function openPdfModal() {
+  const lec = window.MICRO_LECTURES[state.activeLecture];
+  if (!lec) { showToast("هذه المحاضرة غير محملة بعد."); return; }
+  document.getElementById("pdfLecLabel").textContent = `${lec.arTitle} (${lec.questions.length} سؤال)`;
+  document.getElementById("pdfStatus").textContent = "";
+  document.getElementById("pdfFallback").style.display = "none";
+  document.getElementById("pdfModal").classList.add("open");
+}
+function closePdfModal() { document.getElementById("pdfModal").classList.remove("open"); }
+
+function wrapCanvasText(ctx, text, maxW) {
+  const words = String(text || "").split(/\s+/);
+  const lines = [];
+  let line = "";
+  for (let w of words) {
+    const test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width > maxW && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r, fill, stroke) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+}
+
+function buildPdfFromJpegs(jpegDataUrls) {
+  // Pure JS minimal PDF 1.4 writer embedding JPEG images onto A4 (595.28 x 841.89 pt)
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const xref = [0];
+
+  function pushStr(s) { const b = enc.encode(s); chunks.push(b); offset += b.length; }
+  function pushBytes(b) { chunks.push(b); offset += b.length; }
+  function startObj(id) { xref[id] = offset; pushStr(`${id} 0 obj\n`); }
+
+  const pageCount = jpegDataUrls.length;
+  // Objects: 1=Catalog, 2=Pages, then per page i (0..N-1): Page=3+i*3, Contents=4+i*3, Image=5+i*3
+  pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
+  startObj(1);
+  pushStr("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+  const kids = [];
+  for (let i = 0; i < pageCount; i++) kids.push(`${3 + i * 3} 0 R`);
+  startObj(2);
+  pushStr(`<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${pageCount} >>\nendobj\n`);
+
+  for (let i = 0; i < pageCount; i++) {
+    const b64 = jpegDataUrls[i].split(",")[1];
+    const binStr = atob(b64);
+    const imgBytes = new Uint8Array(binStr.length);
+    for (let k = 0; k < binStr.length; k++) imgBytes[k] = binStr.charCodeAt(k);
+
+    const pageId = 3 + i * 3;
+    const contId = 4 + i * 3;
+    const imgId  = 5 + i * 3;
+
+    startObj(pageId);
+    pushStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contId} 0 R >>\nendobj\n`);
+
+    const contentStream = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q\n";
+    startObj(contId);
+    pushStr(`<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+
+    startObj(imgId);
+    pushStr(`<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+    pushBytes(imgBytes);
+    pushStr("\nendstream\nendobj\n");
+  }
+
+  const xrefStart = offset;
+  pushStr(`xref\n0 ${xref.length}\n0000000000 65535 f \n`);
+  for (let i = 1; i < xref.length; i++) {
+    pushStr(String(xref[i]).padStart(10, "0") + " 00000 n \n");
+  }
+  pushStr(`trailer\n<< /Size ${xref.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+  return new Blob(chunks, {type: "application/pdf"});
+}
+
+function generateLecturePDF(withAnswers) {
+  const lec = window.MICRO_LECTURES[state.activeLecture];
+  if (!lec) return;
+  const statusEl = document.getElementById("pdfStatus");
+  statusEl.textContent = "جاري تجهيز صفحات A4...";
+
+  setTimeout(() => {
+    const W = 1240, H = 1754, MARGIN = 60, CW = W - MARGIN * 2;
+    const TOP_Y = 136, BOT_Y = 1675;
+    const pages = [];
+    let canvas, ctx, y;
+
+    function newPage() {
+      canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+      // Dark Navy Header Bar
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, W, 108);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px system-ui, Arial, sans-serif";
+      ctx.fillText("Pharmacy Platform — Pharmaceutical Microbiology (PM502)", MARGIN, 48);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "20px system-ui, Arial, sans-serif";
+      ctx.fillText(lec.title, MARGIN, 84);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#5eead4";
+      ctx.font = "bold 22px system-ui, Tahoma, Arial, sans-serif";
+      ctx.fillText(withAnswers ? "نسخة الإجابات والشرح" : "نسخة الأسئلة فقط للحل", W - MARGIN, 64);
+      ctx.textAlign = "left";
+      pages.push(canvas);
+      y = TOP_Y;
+    }
+
+    function ensureSpace(needed) {
+      if (y + needed > BOT_Y) newPage();
+    }
+
+    newPage();
+    let lastSec = null;
+
+    lec.questions.forEach((q, idx) => {
+      const qNum = idx + 1;
+      if (q.section !== lastSec) {
+        lastSec = q.section;
+        ensureSpace(160);
+        const secCount = lec.questions.filter(x => x.section === q.section).length;
+        ctx.fillStyle = "#e5f4f1";
+        ctx.fillRect(MARGIN, y, CW, 46);
+        ctx.fillStyle = "#0f766e";
+        ctx.fillRect(MARGIN, y, 6, 46);
+        ctx.font = "bold 22px system-ui, Arial, sans-serif";
+        ctx.fillText(`${SECTION_LABELS[q.section] || q.section} (${secCount})`, MARGIN + 20, y + 31);
+        y += 64;
+      }
+
+      // Estimate block height to avoid awkward splits
+      ctx.font = "bold 20px system-ui, Arial, sans-serif";
+      const stemLines = wrapCanvasText(ctx, `Q${qNum}. ${q.stem}`, CW);
+      let estH = 30 + stemLines.length * 28;
+      if (q.type === "mcq") estH += q.options.length * 38;
+      else if (q.type === "tf") estH += 48;
+      else if (q.type === "matching") estH += 50 + q.pairs.length * 46;
+      else estH += (withAnswers ? 90 : 120);
+      if (withAnswers) estH += 100;
+      ensureSpace(Math.min(estH, 420));
+
+      // Metadata tags
+      ctx.font = "bold 15px system-ui, Arial, sans-serif";
+      ctx.fillStyle = "#64748b";
+      ctx.fillText(`[${q.difficulty}]  [${q.reasoning}]`, MARGIN, y);
+      y += 24;
+
+      // Stem
+      ctx.font = "bold 20px system-ui, Arial, sans-serif";
+      ctx.fillStyle = "#0f172a";
+      stemLines.forEach(ln => { ctx.fillText(ln, MARGIN, y); y += 28; });
+      y += 6;
+
+      // Body by type
+      if (q.type === "mcq") {
+        q.options.forEach((opt, oi) => {
+          const isAns = withAnswers && oi === q.answer;
+          const letter = String.fromCharCode(65 + oi);
+          ctx.font = (isAns ? "bold " : "") + "18px system-ui, Arial, sans-serif";
+          const oLines = wrapCanvasText(ctx, opt, CW - 44);
+          ensureSpace(oLines.length * 25 + 12);
+          // Vector circle bubble
+          const cx = MARGIN + 14, cy = y - 6;
+          ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+          if (isAns) { ctx.fillStyle = "#15803d"; ctx.fill(); }
+          else { ctx.strokeStyle = "#475569"; ctx.lineWidth = 2; ctx.stroke(); }
+          ctx.textAlign = "center";
+          ctx.fillStyle = isAns ? "#ffffff" : "#334155";
+          ctx.font = "bold 14px system-ui, Arial, sans-serif";
+          ctx.fillText(letter, cx, cy + 5);
+          ctx.textAlign = "left";
+          ctx.fillStyle = isAns ? "#15803d" : "#1e293b";
+          ctx.font = (isAns ? "bold " : "") + "18px system-ui, Arial, sans-serif";
+          oLines.forEach((ol, li) => { ctx.fillText(ol, MARGIN + 36, y + li * 24); });
+          y += Math.max(30, oLines.length * 24 + 8);
+        });
+      } else if (q.type === "tf") {
+        ensureSpace(44);
+        const tfItems = [{label:"True",b:"T",val:true,x:MARGIN+14},{label:"False",b:"F",val:false,x:MARGIN+190}];
+        tfItems.forEach(it => {
+          const isAns = withAnswers && it.val === q.answer;
+          const cy = y - 6;
+          ctx.beginPath(); ctx.arc(it.x, cy, 11, 0, Math.PI * 2);
+          if (isAns) { ctx.fillStyle = "#15803d"; ctx.fill(); }
+          else { ctx.strokeStyle = "#475569"; ctx.lineWidth = 2; ctx.stroke(); }
+          ctx.textAlign = "center";
+          ctx.fillStyle = isAns ? "#ffffff" : "#334155";
+          ctx.font = "bold 14px system-ui, Arial, sans-serif";
+          ctx.fillText(it.b, it.x, cy + 5);
+          ctx.textAlign = "left";
+          ctx.fillStyle = isAns ? "#15803d" : "#1e293b";
+          ctx.font = (isAns ? "bold " : "") + "18px system-ui, Arial, sans-serif";
+          ctx.fillText(it.label, it.x + 20, y);
+        });
+        y += 32;
+      } else if (q.type === "matching") {
+        const sh = getShuffledMatching(q);
+        const halfW = CW / 2;
+        ensureSpace(42 + q.pairs.length * 52);
+        // Header row
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(MARGIN, y, CW, 34);
+        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.2;
+        ctx.strokeRect(MARGIN, y, halfW, 34);
+        ctx.strokeRect(MARGIN + halfW, y, halfW, 34);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 16px system-ui, Arial, sans-serif";
+        ctx.fillText("Column A", MARGIN + 12, y + 23);
+        ctx.fillText("Column B", MARGIN + halfW + 12, y + 23);
+        y += 34;
+        q.pairs.forEach((p, ri) => {
+          ctx.font = "16px system-ui, Arial, sans-serif";
+          const lLines = wrapCanvasText(ctx, `${ri+1}. ${p.left}`, halfW - 74);
+          const rLines = wrapCanvasText(ctx, `${sh.letters[ri]}. ${sh.colB[ri].text}`, halfW - 22);
+          const rh = Math.max(lLines.length, rLines.length) * 22 + 16;
+          ensureSpace(rh + 8);
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.strokeRect(MARGIN, y, halfW, rh);
+          ctx.strokeRect(MARGIN + halfW, y, halfW, rh);
+          ctx.fillStyle = "#1e293b";
+          lLines.forEach((ln, li) => ctx.fillText(ln, MARGIN + 10, y + 22 + li * 22));
+          // Answer box on right side of Col A
+          const ansBoxX = MARGIN + halfW - 54;
+          ctx.strokeStyle = withAnswers ? "#15803d" : "#94a3b8";
+          ctx.strokeRect(ansBoxX, y + 8, 42, 26);
+          if (withAnswers) {
+            ctx.fillStyle = "#15803d"; ctx.font = "bold 16px system-ui, Arial, sans-serif";
+            ctx.fillText(sh.correctLetterByRow[ri], ansBoxX + 15, y + 26);
+          }
+          ctx.fillStyle = "#1e293b"; ctx.font = "16px system-ui, Arial, sans-serif";
+          rLines.forEach((ln, li) => ctx.fillText(ln, MARGIN + halfW + 10, y + 22 + li * 22));
+          y += rh;
+        });
+        y += 12;
+      } else {
+        // Written: Definition (3 lines), Short Notes (4 lines), Enumerate (4 lines)
+        if (!withAnswers) {
+          const lineCount = q.type === "definition" ? 3 : 4;
+          ensureSpace(lineCount * 31 + 14);
+          ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.2;
+          for (let l = 0; l < lineCount; l++) {
+            y += 31;
+            ctx.beginPath(); ctx.moveTo(MARGIN, y); ctx.lineTo(MARGIN + CW, y); ctx.stroke();
+          }
+          y += 14;
+        }
+      }
+
+      // Soft Blue Answer & Explanation Box (With Answers mode)
+      if (withAnswers) {
+        let ansStr = "";
+        if (q.type === "mcq") ansStr = `Correct Answer: ${String.fromCharCode(65 + q.answer)}) ${q.options[q.answer]}`;
+        else if (q.type === "tf") ansStr = `Correct Answer: ${q.answer ? "True" : "False"}`;
+        else if (q.type === "matching") {
+          const sh = getShuffledMatching(q);
+          ansStr = "Correct Answer: " + q.pairs.map((_, i) => `${i+1}->${sh.correctLetterByRow[i]}`).join("  |  ");
+        } else ansStr = `Model Answer: ${q.modelAnswer}`;
+
+        ctx.font = "bold 17px system-ui, Arial, sans-serif";
+        const aLines = wrapCanvasText(ctx, ansStr, CW - 36);
+        ctx.font = "16px system-ui, Arial, sans-serif";
+        const eLines = wrapCanvasText(ctx, `Explanation: ${q.explanation}`, CW - 36);
+        const boxH = 24 + aLines.length * 23 + eLines.length * 22 + 12;
+        ensureSpace(boxH + 14);
+
+        drawRoundedRect(ctx, MARGIN, y, CW, boxH, 10, "#eff6ff", "#93c5fd");
+        ctx.fillStyle = "#2563eb";
+        ctx.fillRect(MARGIN, y, 5, boxH);
+        let by = y + 25;
+        ctx.fillStyle = "#15803d"; ctx.font = "bold 17px system-ui, Arial, sans-serif";
+        aLines.forEach(ln => { ctx.fillText(ln, MARGIN + 18, by); by += 23; });
+        by += 4;
+        ctx.fillStyle = "#1e293b"; ctx.font = "16px system-ui, Arial, sans-serif";
+        eLines.forEach(ln => { ctx.fillText(ln, MARGIN + 18, by); by += 22; });
+        y += boxH + 16;
+      } else {
+        y += 14;
+      }
+    });
+
+    // Stamp page footers
+    const totalP = pages.length;
+    lastPdfDataUrls = pages.map((c, i) => {
+      const cctx = c.getContext("2d");
+      cctx.textAlign = "center";
+      cctx.fillStyle = "#64748b";
+      cctx.font = "16px system-ui, Arial, sans-serif";
+      cctx.fillText(`Page ${i + 1} / ${totalP}`, W / 2, 1715);
+      return c.toDataURL("image/jpeg", 0.92);
+    });
+
+    const blob = buildPdfFromJpegs(lastPdfDataUrls);
+    if (lastPdfBlobUrl) URL.revokeObjectURL(lastPdfBlobUrl);
+    lastPdfBlobUrl = URL.createObjectURL(blob);
+    const fname = `PM502_Lecture_${lec.id}_${withAnswers ? "Answers" : "Questions"}.pdf`;
+
+    const link = document.getElementById("pdfDirectLink");
+    link.href = lastPdfBlobUrl;
+    link.download = fname;
+    document.getElementById("pdfFallback").style.display = "flex";
+    statusEl.textContent = `تم إنشاء ملف الـ PDF بنجاح (${totalP} صفحات A4) وجاري التحميل...`;
+    link.click();
+  }, 40);
+}
+
+function printLastRendered() {
+  if (!lastPdfDataUrls.length) return;
+  const pc = document.getElementById("printContainer");
+  pc.innerHTML = lastPdfDataUrls.map(u => `<img src="${u}">`).join("");
+  window.print();
+}
+
+function copyLecturePlainText() {
+  const lec = window.MICRO_LECTURES[state.activeLecture];
+  if (!lec) return;
+  const txt = lec.questions.map((q, i) => {
+    let s = `Q${i+1}. [${q.difficulty} | ${q.reasoning}] ${q.stem}\n`;
+    if (q.type === "mcq") s += q.options.map((o, j) => `  ${String.fromCharCode(65+j)}) ${o}`).join("\n") + "\n";
+    if (q.type === "tf") s += "  (T) True   (F) False\n";
+    if (q.type === "matching") s += q.pairs.map((p, j) => `  ${j+1}. ${p.left}  ==>  ${p.right}`).join("\n") + "\n";
+    return s;
+  }).join("\n");
+  const ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  document.execCommand("copy"); document.body.removeChild(ta);
+  showToast("تم نسخ الأسئلة كنص بنجاح.");
+}
+
+// Initialize on load
+window.addEventListener("DOMContentLoaded", () => {
+  window.refreshLectureTabs();
+});
+</script>
+
+<!-- Seamless Multi-Batch Loaders for Lectures 4-11 (upload in same GitHub folder) -->
+<script src="part2.js" defer onerror="void(0)"></script>
+<script src="part3.js" defer onerror="void(0)"></script>
+<script src="part4.js" defer onerror="void(0)"></script>
+</body>
+</html>
